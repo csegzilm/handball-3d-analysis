@@ -39,17 +39,39 @@ A gép: GRID A100-20C (vGPU), 8 CPU-mag, 31 GB RAM, megosztott szerver.
 - Egyetlen végső videó a pipeline végén, **GPU-s renderelővel** (pyrender EGL vagy nvdiffrast) OSMesa helyett. Ez 1–3 s/frame helyett várhatóan tizedmásodperc/frame.
 - Megjegyzés: a `bench-gotchas` szerint a pytorch3d raster a GPU-n az összehasonlításokhoz pixelpontos referencia. Új renderelőre váltáskor vizuálisan ellenőrizni kell.
 
-### 2. A homográfia párhuzamosítása és ritkítása (várhatóan −15 perc falióra-időben)
-- A homográfia független a 3DB-től (`court_projection.py --homography_only` már létezik). **Futhat a CPU-n, miközben a SAM2 és a 3DB a GPU-n megy.**
-- Magának a homográfiának a gyorsítása:
+### 2. A homográfia két részre bontva: ritka és durva előre, sűrű és pontos párhuzamosan (várhatóan −15 perc falióra-időben)
+A homográfiát két célra használjuk, és a kettőnek más pontosság kell:
+- **Ritka, durva H, ez megy elsőként.** Csak arra kell, hogy a 3. pontban eldöntsük, egy ember a pályán van-e. Elég a detektálási frame-ekre illeszteni (a `sam2_track.py --det_every` alapértéke szerint minden 10. frame-re). Pásztázó kamerán a köztes frame-ekre a meglévő padló-optikai-flow (0,06 s/frame) viszi tovább a H-t. Költsége kb. 0,25 s/frame, ami gyorsabb a SAM2-nél (0,86 s/frame), így nem lassítja a sort.
+  - A nyers `lines` illesztés pontossága (medián 0,3 m, p95 0,83 m) ehhez bőven elég 1–2 m-es margóval.
+- **Sűrű, simított H, ez megy párhuzamosan.** A végső pályára vetítéshez kell. **A CPU-n fut, miközben a SAM2 és a 3DB a GPU-n megy** (`court_projection.py --homography_only` már létezik). Gyorsítási lehetőségek:
   - a frame-enkénti Gauss–Newton illesztés több processzben (8 mag);
-  - illesztés csak minden 3–5. frame-en, a köztes frame-eket a meglévő padló-optikai-flow tölti ki. A simítás σ = 80 frame-es, így ez valószínűleg alig ront a minőségen. A tatabányai GT-n mérni kell (medián / p95 hiba, jitter);
-  - a U-Net vonalszegmentálás kötegelve, GPU-n.
+  - illesztés csak minden 3–5. frame-en, a köztes frame-eket a padló-optikai-flow tölti ki. A simítás σ = 80 frame-es, így ez valószínűleg alig ront a minőségen. A tatabányai GT-n mérni kell (medián / p95 hiba, jitter);
+  - a U-Net vonalszegmentálás kötegelve, GPU-n. A ritka H-hoz már kiszámolt frame-eket újra lehet használni.
 
-### 3. Pályán kívüli emberek kiszűrése a 3DB előtt (várhatóan −20–25% a 3DB idejéből)
-- A kispadon és a zsűriasztalnál ülők és a háttérben állók a ~18 ember/frame jelentős részét adják. A pályára vetítésben és a csapatbontásban amúgy is eldobjuk őket.
-- Ha a homográfia és a SAM2 boxok talppontja alapján a pályán-kívüli szűrés a 3DB **előtt** fut, ők ki sem kerülnek a modellbe.
-- Ehhez a 2. pont az előfeltétel: a homográfiának a 3DB előtt kell elkészülnie.
+A futási sorrend:
+```
+CPU:  ritka H (detektálási frame-ek) ─┐                sűrű H + simítás ─────────────┐
+GPU:                                   └► SAM2 (szűrt promptok) ► 3DB (csak pályán lévők) ┴► vetítés, csapatok
+```
+
+### 3. Pályán kívüli emberek kiszűrése már a felismeréskor (−20–25% a 3DB-ből, és a SAM2 is gyorsul)
+A kispadon és a zsűriasztalnál ülők és a háttérben állók a ~18 ember/frame jelentős részét adják. A pályára vetítésben és a csapatbontásban amúgy is eldobjuk őket. **A cél, hogy már a tracker se ismerje fel őket.** A SAM2 ideje az objektumok számával nő, így a tracker is gyorsul, nem csak a 3DB.
+
+**Hol:** a `~/WHAM/WHAM/sam2_track.py` `track_video` függvényében, rögtön a `detect(detector, frames[s], ...)` hívás után (minden `det_every`-edik frame-en). A ritka H-val a pályára vetítjük minden detektált box talppontját (az alsó él közepét), és kidobjuk azokat, amelyek a pályán kívül esnek (40 × 20 m, plusz margó). Ezek a boxok így nem kapnak ID-t: a SAM2 nem követi, a 3DB nem dolgozza fel őket.
+- A szkript másik env-hez és másik session munkájához tartozik, ezért a szűrést új kapcsolóval (pl. `--court_H <npz>`) vagy egy saját másolatban érdemes megcsinálni, és alapértelmezésben a mostani viselkedés maradjon.
+
+**Miért detekció-szűrés, és miért nem a kép kimaszkolása:**
+- **A túloldali játékosok kilógnak a padló-poligonból.** A távoli oldalvonalon álló játékos teste a képen a vonal fölé, a „pályán kívüli” részbe nyúlik, a padlómaszk levágná. Ehhez egy kb. 2,5 m magas pálya-hasábot kellene vetíteni.
+- **A közeli kispad a képen a pálya elé takar.** A közeli oldalon ülők a maszkon átjutnának, talppont-szűrés így is kellene.
+- **A határon álló embert kettévágja.** Ez rossz SAM2-maszkot és rossz 3DB-kivágást adna. A 3DB-nek az eredeti frame kell.
+- **A detektort nem gyorsítja.** A ViTDet a teljes képen fut, akár maszkolt, akár nem.
+- A talppont-szűrés pontosan a „vonalon belül van-e” kérdést nézi, és a takarásra sem érzékeny.
+
+**Buktatók:**
+- **Vonalon kívül játszó játékos:** kézilabdában gyakori a bedobás, és a szélső a gólvonal mögé is kifut. 1–2 m margó kell. A szűrés **csak az új ID-k születését akadályozza**: egy már követett ID-t ne vágjon el, ha a játékos rövid időre kilép, különben a track megszakad, és az illető új ID-t kap.
+- **Cserék:** a pályára belépő játékos első detekciója a vonalon belül lesz, így automatikusan ID-t kap. Ezzel a megoldással a cserék kezelése magától megoldódik.
+- **Ha a ritka H egy frame-re nem megbízható** (kevés vonal látszik): az utolsó megbízható H-t tartjuk meg (mint a `--max_hold_frames`). Ha nincs ilyen, abban a frame-ben ne szűrjünk.
+- **Mérés:** a szűrt és a szűretlen futás összevetése a két tesztvideón. A pályán lévő trackek számának, hosszának és ID-váltásainak ugyanannyinak kell maradnia, csak a pályán kívüliek tűnjenek el.
 
 ### 4. A 3DB okosabb futtatása (akár 2×)
 - Most `inference_type="full"` fut, vagyis a test- és a kézdekóder is, a kezekhez külön kivágásokkal. A `"body"` mód kihagyja a kézdekódert, ezzel kb. a felére mehet le az idő. Kérdés, kell-e a kézpóz (pl. labdabirtokláshoz a csukló is elég lehet, lásd `LABDA_DETEKCIO.md`).
