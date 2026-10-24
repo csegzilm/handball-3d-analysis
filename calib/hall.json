@@ -1,0 +1,230 @@
+{
+  "references": [
+    {
+      "image": "hall_ref0.jpg",
+      "image_size": [
+        1920,
+        1080
+      ],
+      "H_court_to_image": [
+        [
+          0.11805159771238026,
+          -0.04797632312028333,
+          -0.0369514667308086
+        ],
+        [
+          -0.01901200885012604,
+          -0.01390238442098805,
+          0.9908789240311529
+        ],
+        [
+          4.972778128549864e-05,
+          4.126541980500409e-05,
+          0.0009501399507087704
+        ]
+      ],
+      "source_video": "/home/csegzilm/resources/teszt_video_short.mp4",
+      "source_frame": 0,
+      "points": [
+        {
+          "name": "+x kapu, pad felőli kapufa töve",
+          "court": [
+            20,
+            1.5
+          ],
+          "image": [
+            1118,
+            290
+          ]
+        },
+        {
+          "name": "+x kapu, kamera felőli kapufa töve",
+          "court": [
+            20,
+            -1.5
+          ],
+          "image": [
+            1272,
+            333
+          ]
+        },
+        {
+          "name": "+x gólvonal x rózsaszín oldalvonal (sarok)",
+          "court": [
+            20,
+            -10
+          ],
+          "image": [
+            1825,
+            497
+          ]
+        },
+        {
+          "name": "6 m-es ív vége a gólvonalon (kamera felől)",
+          "court": [
+            20,
+            -7.5
+          ],
+          "image": [
+            1635,
+            440
+          ]
+        },
+        {
+          "name": "6 m-es ív vége a gólvonalon (pad felől)",
+          "court": [
+            20,
+            7.5
+          ],
+          "image": [
+            869,
+            216
+          ]
+        },
+        {
+          "name": "9 m-es ív x rózsaszín oldalvonal",
+          "court": [
+            17.04,
+            -10
+          ],
+          "image": [
+            1764,
+            592
+          ]
+        },
+        {
+          "name": "9 m-es ív x pad felőli oldalvonal",
+          "court": [
+            17.04,
+            10
+          ],
+          "image": [
+            690,
+            238
+          ]
+        }
+      ]
+    },
+    {
+      "image": "hall_ref1.jpg",
+      "image_size": [
+        1920,
+        1080
+      ],
+      "H_court_to_image": [
+        [
+          0.01121438364337875,
+          0.0596625849708438,
+          0.875897992224282
+        ],
+        [
+          0.009603555098827807,
+          -0.006202294514706049,
+          0.4785252024632895
+        ],
+        [
+          -2.030182115610121e-05,
+          2.0559829330740303e-05,
+          0.0005038019268026813
+        ]
+      ],
+      "source_video": "/home/csegzilm/resources/teszt_video_mozgo.mp4",
+      "source_frame": 216,
+      "points": [
+        {
+          "name": "-x kapu, kamera felőli kapufa töve",
+          "court": [
+            -20,
+            -1.5
+          ],
+          "image": [
+            627,
+            330
+          ]
+        },
+        {
+          "name": "-x kapu, pad felőli kapufa töve",
+          "court": [
+            -20,
+            1.5
+          ],
+          "image": [
+            780,
+            292
+          ]
+        },
+        {
+          "name": "-x gólvonal x rózsaszín oldalvonal (sarok)",
+          "court": [
+            -20,
+            -10
+          ],
+          "image": [
+            84,
+            494
+          ]
+        },
+        {
+          "name": "6 m-es ív vége a gólvonalon (kamera felől)",
+          "court": [
+            -20,
+            -7.5
+          ],
+          "image": [
+            271,
+            443
+          ]
+        },
+        {
+          "name": "9 m-es ív x rózsaszín oldalvonal",
+          "court": [
+            -17.04,
+            -10
+          ],
+          "image": [
+            143,
+            586
+          ]
+        },
+        {
+          "name": "9 m-es ív x pad felőli oldalvonal",
+          "court": [
+            -17.04,
+            10
+          ],
+          "image": [
+            1273,
+            307
+          ]
+        }
+      ]
+    },
+    {
+      "image": "hall_ref2.jpg",
+      "image_size": [
+        1920,
+        1080
+      ],
+      "H_court_to_image": [
+        [
+          0.03482529602970523,
+          0.05291369438598025,
+          0.9438290930761652
+        ],
+        [
+          0.008898299506847304,
+          -0.01763757510089372,
+          0.3237023540330827
+        ],
+        [
+          -1.432241637824611e-05,
+          3.1899422595238894e-05,
+          0.0007097514190212556
+        ]
+      ],
+      "source_video": "/home/csegzilm/resources/teszt_video_short.mp4",
+      "source_frame": 300,
+      "points": []
+    }
+  ]
+}

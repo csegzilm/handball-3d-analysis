@@ -1,0 +1,9 @@
+[
+  {"name": "+x kapu, pad felőli kapufa töve",        "court": [20, 1.5],    "image": [1118, 290]},
+  {"name": "+x kapu, kamera felőli kapufa töve",     "court": [20, -1.5],   "image": [1272, 333]},
+  {"name": "+x gólvonal x rózsaszín oldalvonal (sarok)", "court": [20, -10], "image": [1825, 497]},
+  {"name": "6 m-es ív vége a gólvonalon (kamera felől)", "court": [20, -7.5], "image": [1635, 440]},
+  {"name": "6 m-es ív vége a gólvonalon (pad felől)",    "court": [20, 7.5],  "image": [869, 216]},
+  {"name": "9 m-es ív x rózsaszín oldalvonal",       "court": [17.04, -10], "image": [1764, 592]},
+  {"name": "9 m-es ív x pad felőli oldalvonal",        "court": [17.04, 10],  "image": [690, 238]}
+]
