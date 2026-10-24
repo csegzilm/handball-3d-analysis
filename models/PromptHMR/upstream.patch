@@ -1,0 +1,62 @@
+diff --git a/pipeline/config.yaml b/pipeline/config.yaml
+index 5e904a2..f1112ec 100644
+--- a/pipeline/config.yaml
++++ b/pipeline/config.yaml
+@@ -1,5 +1,5 @@
+ calib: null
+-focal: null
++focal: 660
+ stride: 1
+ tracker: sam2
+ kp2d_detector: vitpose
+diff --git a/pipeline/pipeline.py b/pipeline/pipeline.py
+index e1fa3e8..8dd8653 100644
+--- a/pipeline/pipeline.py
++++ b/pipeline/pipeline.py
+@@ -132,6 +132,9 @@ class Pipeline:
+             static_cam = True
+             if self.cfg.calib is None:
+                 cam_int = est_calib(self.images)
++                if self.cfg.focal is not None:
++                    cam_int[0] = np.float64(self.cfg.focal)
++                    cam_int[1] = np.float64(self.cfg.focal)
+             else:
+                 cam_int = np.loadtxt(self.cfg.calib)
+                 opt_intr = False
+@@ -155,8 +158,8 @@ class Pipeline:
+ 
+                 elif self.cfg.focal is not None:
+                     cam_int = est_calib(self.images)
+-                    cam_int[0] = self.cfg.focal
+-                    cam_int[1] = self.cfg.focal
++                    cam_int[0] = np.float64(self.cfg.focal)
++                    cam_int[1] = np.float64(self.cfg.focal)
+                     opt_intr = False
+                 else:
+                     cam_int = est_calib(self.images)
+diff --git a/pipeline/postprocessing.py b/pipeline/postprocessing.py
+index bd7c39e..3a05a63 100755
+--- a/pipeline/postprocessing.py
++++ b/pipeline/postprocessing.py
+@@ -225,7 +225,7 @@ def post_optimization(cfg, results, images, smplx, opt_contact=True, loss_kp_w=0
+     Rcw = cam_init_rotmat[None, :, :] @ Rcw
+     
+     Rwc = Rcw.transpose(0, 2, 1)
+-    Twc = -(Rcw @ Tcw[..., None])[..., 0]  # Twc = -R_cw * t_cw
++    Twc = -(Rwc @ Tcw[..., None])[..., 0]  # Twc = -R_wc * t_cw
+     
+     results['camera_world']['Rcw'] = Rcw
+     results['camera_world']['Tcw'] = Tcw
+diff --git a/scripts/demo_video.py b/scripts/demo_video.py
+index 9416476..b8e27f7 100644
+--- a/scripts/demo_video.py
++++ b/scripts/demo_video.py
+@@ -23,8 +23,6 @@ def main(input_video='data/examples/boxing_short.mp4',
+     smplx = SMPLX_Layer(SMPLX_PATH).cuda()
+ 
+     output_folder = 'results/' + os.path.basename(input_video).split('.')[0]
+-    if os.path.exists(os.path.join(output_folder, "results.pkl")):
+-        return 
+     pipeline = Pipeline(static_cam=static_camera)
+     results = pipeline.__call__(input_video, 
+                                 output_folder, 
