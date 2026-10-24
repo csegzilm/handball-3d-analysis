@@ -5,6 +5,8 @@
 #   orientation: the mesh is rotated from camera to court coordinates with the frame's smoothed camera rotation R^T
 #   position:    the foot point (mean of the 2D toe/heel keypoints) projected through the smoothed homography gives
 #                the court (x, y); the mesh is translated so its 3D foot point lands there, on the floor.
+#   smoothing:   per player (track_id) - Kalman/RTS on each foot's court position, foot locking during floor
+#                contact, Gaussian on the court-frame mesh (court_track_smoothing.py); --no_track_smoothing for raw
 #   tilt:        a per-frame correction rotation (about each foot point) removes the systematic lean SAM 3D Body's
 #                camera-relative orientation has in the court frame - see tilt_corrections.
 # SAM 3D Body's own depth (pred_cam_t z, from apparent body size) is not used for the position - the homography
@@ -28,6 +30,7 @@ from tqdm import tqdm
 from scipy.spatial.transform import Rotation
 
 from court_smoothing import _fill_gaps, _smooth_segments
+from court_track_smoothing import smooth_tracks
 from tools.id_colors import id_color_rgb
 
 FOOT_KEYPOINTS = [15, 16, 17, 18, 19, 20]  # MHR70 toes and heels (same as court_projection.py)
@@ -97,6 +100,16 @@ def place_people(people, H, R, up, R_corr=np.eye(3)):
     return placed
 
 
+def write_smoothed_csv(path, frames, all_placed):
+    with open(path, "w") as f:
+        f.write("frame,person,track_id,x_m,y_m,contact_left,contact_right\n")
+        for t, placed in enumerate(all_placed):
+            for i, q in enumerate(placed):
+                if "court_xy_smoothed" in q:
+                    x, y = q["court_xy_smoothed"]
+                    f.write(f"{t},{i},{q['track_id']},{x:.4f},{y:.4f},{int(q['foot_contact'][0])},{int(q['foot_contact'][1])}\n")
+
+
 def look_at(eye, target, up):
     """pyrender (OpenGL) camera pose: the camera looks along -z, y is up."""
     f = (target - eye) / np.linalg.norm(target - eye)
@@ -122,10 +135,9 @@ def floor_mesh(texture_rgb, margin_m):
     return pyrender.Mesh(primitives=[prim])
 
 
-def people_mesh(people, placed, faces):
+def people_mesh(court_verts, placed, faces):
     verts, tris, colors = [], [], []
-    for i, (p, q) in enumerate(zip(people, placed)):
-        v = p["pred_vertices"] @ q["R"].T + q["t"]
+    for i, (v, q) in enumerate(zip(court_verts, placed)):
         verts.append(v)
         tris.append(faces + i * len(v))
         c = id_color_rgb(q["track_id"]) if q["track_id"] >= 0 else (0.55, 0.75, 0.95)
@@ -176,23 +188,35 @@ def main(args):
         fps = overlay.get(cv2.CAP_PROP_FPS)
         ow, oh = int(overlay.get(cv2.CAP_PROP_FRAME_WIDTH)), int(overlay.get(cv2.CAP_PROP_FRAME_HEIGHT))
         left_w = round(ow * args.height / oh)
-        suffix = "" if args.view == "oblique" else f"_{args.view}"
+        suffix = ("" if args.view == "oblique" else f"_{args.view}") + ("_nosmooth" if args.no_track_smoothing else "")
         out_path = os.path.join(args.court_folder, f"{name}_court3d{suffix}.mp4")
         writer = cv2.VideoWriter(out_path, cv2.VideoWriter_fourcc(*"mp4v"), fps, (left_w + args.width, args.height))
 
-        all_placed, tilts = [], []
+        tilts = []
         frames = results["frames"][: args.max_frames] if args.max_frames > 0 else results["frames"]
         corr = np.zeros((len(frames), 3)) if args.no_tilt_correction else tilt_corrections(frames, cam, up, args.tilt_sigma)
         corr_deg = np.degrees(np.linalg.norm(corr, axis=1))
+        all_placed = [place_people(people, cam["H"][t], cam["R"][t], up, Rotation.from_rotvec(corr[t]).as_matrix())
+                      if cam["valid"][t] and people else [] for t, people in enumerate(frames)]
+        smoothed = {}
+        if not args.no_track_smoothing:
+            smoothed, track_stats = smooth_tracks(frames, all_placed, cam["H"], fps, pose_sigma=args.pose_sigma)
+            for (t, i), sm in smoothed.items():  # record the smoothed placement next to the raw one
+                all_placed[t][i].update(t_smoothed=sm["t"], court_xy_smoothed=sm["court_xy"], foot_contact=sm["contact"])
+            write_smoothed_csv(os.path.join(args.court_folder, f"{name}_court_positions_smoothed.csv"), frames,
+                               all_placed)
+            contact = sum(s["contact_frames"] for s in track_stats.values()) / sum(s["frames"] for s in track_stats.values())
+            print(f"  per-player smoothing: {len(track_stats)} tracks, a foot planted in {contact:.0%} of person-frames")
         for t, people in enumerate(tqdm(frames, desc=name)):
             ok, left = overlay.read()
             if not ok:
                 break
-            placed = []
+            placed = all_placed[t]
             node = None
-            if cam["valid"][t] and people:
-                placed = place_people(people, cam["H"][t], cam["R"][t], up, Rotation.from_rotvec(corr[t]).as_matrix())
-                node = scene.add(people_mesh(people, placed, faces))
+            if placed:
+                court_verts = [smoothed[(t, i)]["verts"] + smoothed[(t, i)]["t"] if (t, i) in smoothed
+                               else p["pred_vertices"] @ q["R"].T + q["t"] for i, (p, q) in enumerate(zip(people, placed))]
+                node = scene.add(people_mesh(court_verts, placed, faces))
                 tilts += [q["tilt_deg"] for q in placed]
             right, _ = renderer.render(scene)
             if node is not None:
@@ -203,16 +227,17 @@ def main(args):
             left = cv2.resize(left, (left_w, args.height), interpolation=cv2.INTER_AREA)
             cv2.putText(left, "SAM 3D Body - camera view", (12, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 0), 4, cv2.LINE_AA)
             cv2.putText(left, "SAM 3D Body - camera view", (12, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA)
-            cv2.putText(right, "court plane (smoothed homography)", (12, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (40, 40, 40), 2,
-                        cv2.LINE_AA)
+            title = "court plane" + ("" if args.no_track_smoothing else " (per-player smoothing, foot locking)")
+            cv2.putText(right, title, (12, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (40, 40, 40), 2, cv2.LINE_AA)
             writer.write(np.concatenate([left, right], axis=1))
-            all_placed.append(placed)
         overlay.release()
         writer.release()
 
         with open(os.path.join(args.court_folder, f"{name}_court_meshes{suffix}.pkl"), "wb") as f:
             pickle.dump({"fps": fps, "up": up, "tilt_correction_rotvec": corr, "camera_C": cam["C"], "camera_R": cam["R"], "frames": all_placed,
-                         "note": "court-frame verts = pred_vertices @ R.T + t (pred_vertices from <name>_results.pkl)"}, f)
+                         "note": "unsmoothed court-frame verts = pred_vertices @ R.T + t (pred_vertices from "
+                                 "<name>_results.pkl); t_smoothed / court_xy_smoothed / foot_contact: per-player "
+                                 "smoothing (court_track_smoothing.smooth_tracks, which also smooths the vertices)"}, f)
         print(f"{name}: tilt correction mean {corr_deg.mean():.1f} deg; body tilt vs floor normal after it: "
               f"median {np.median(tilts):.1f} deg, p90 {np.percentile(tilts, 90):.1f} deg"
               f" -> {out_path}")
@@ -233,4 +258,6 @@ if __name__ == "__main__":
     parser.add_argument("--max_frames", default=0, type=int, help="0 = all frames")
     parser.add_argument("--no_tilt_correction", action="store_true", help="keep SAM 3D Body's lean (see tilt_corrections)")
     parser.add_argument("--tilt_sigma", default=8.0, type=float, help="Gaussian sigma (frames) of the tilt correction")
+    parser.add_argument("--no_track_smoothing", action="store_true", help="no per-player smoothing / foot locking")
+    parser.add_argument("--pose_sigma", default=1.5, type=float, help="Gaussian sigma (frames) of the per-player pose smoothing")
     main(parser.parse_args())

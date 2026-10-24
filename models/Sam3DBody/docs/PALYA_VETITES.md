@@ -19,7 +19,8 @@ videó ──► run_video.sh (sam_3d_body env, meglévő)          ──► <n
          3. talppontok vetítése a pályára                      ──► <név>_court_positions.csv, <név>_court.mp4
   │
   └──► court_mesh_render.sh (sam_3d_body env)
-         4. 3D mesh-ek a pályasíkon, renderelés                ──► <név>_court3d.mp4, <név>_court_meshes.pkl
+         4. 3D mesh-ek a pályasíkon, játékosonkénti simítás,   ──► <név>_court3d.mp4, <név>_court_meshes.pkl,
+            láb-rögzítés, renderelés                              <név>_court_positions_smoothed.csv
 ```
 
 ---
@@ -231,6 +232,57 @@ A 3DB kimenete kamera-koordinátákban van (OpenCV: x jobbra, y le, z előre): `
   - `top`: felülnézet.
 - A virtuális kamera szándékosan messze van, szűk látószöggel (27°). Egy közeli, meredek kamera képén a kép széle felé eső, egyenesen álló emberek kifelé dőlnek (perspektíva), és ez pózhibának tűnik.
 
+### 3.4 Játékosonkénti simítás és láb-rögzítés (`court_track_smoothing.py`)
+
+A homográfia simítása után is maradt rezgés, főleg a kapuson és a pálya hátsó részén.
+
+**Mérés** (`teszt_video_5mp`): egy játékos frame-enkénti pályaelmozdulásából a homográfia csak 0.01–0.05 cm-t okoz. A többi abból jön, hogy a 3DB képkockánként külön becsli a 2D lábpontokat, és ezek 1–4 px-t ugrálnak.
+
+**Miért rosszabb hátul:** a perspektíva miatt a kapunál 1 px a pályán 3–4.5 cm, a kamera előtt csak 0.8 cm. A hátsó játékosok ráadásul kisebbek a képen (80–100 px a 140–150 px helyett), ezért pontatlanabb rajtuk a becslés.
+
+Megoldás, track ID szerint (a SAM2-trackekből), a renderelésen belül:
+
+1. **Lábanként** (bal: nagylábujj, kislábujj, sarok; jobb: ugyanezek) külön kiszámolom a 2D pont pályapozícióját a simított homográfiával.
+2. **Kalman-szűrő + RTS-simító** lábanként.
+   - Mozgásmodell: egyenletes sebesség, gyorsulászaj σ = 8 m/s².
+   - Offline fut, előre-hátra, így nincs késleltetés.
+   - A mérési zaj az adott helyen egy pixelnek megfelelő méter × 1.5 px. **A hátsó játékosokban tehát kevésbé bízik**, és erősebben simít.
+3. **Talajkontaktus.** Egy láb a padlón áll, ha:
+   - a simított sebessége < 0.6 m/s, és
+   - nincs 5 cm-nél magasabban a másik lábnál (a 3D kulcspontok alapján).
+
+   Az 1 frame-es réseket összevonom, a 4 frame-nél rövidebb kontaktusokat eldobom.
+4. **Láb-rögzítés.** Kontaktus alatt a láb pályapozíciója rögzül az adott szakasz nyers mérései mediánjára, a szakasz két szélén 3 frame-es koszinuszos átmenettel.
+5. **A mesh eltolása.**
+   - A két láb súlyozott átlagát illesztem a célpontjukra, a padlón álló lábat 10-szeres súllyal. Így a talajon álló láb gyakorlatilag nem csúszik.
+   - A súlyok időben simítottak (σ = 2 frame). Az első változatban kemény váltás volt, és a mesh egy lépésnyit ugrott, amikor a súly átkerült a másik lábra: a kapusnál a rezgés 5 cm-ről 11 cm-re *nőtt*.
+6. **Testtartás.** A pályakoordinátákba forgatott mesh-csúcsokat és 3D kulcspontokat track-enként Gauss-szűrővel simítom időben (σ = 1.5 frame).
+7. **A track-ek kezelése.** A 10 frame-nél hosszabb kimaradásnál a track-et szétvágom. A rövidebb kimaradásoknál a testtartás interpolálódik, a pozíciót a Kalman-előrejelzés adja.
+
+**Eredmény** (a ténylegesen renderelt mesh-eltoláson; csak a képen teljes alakban látszó játékosok, mert a kép felső szélén levágott, pár pixeles „szeletek” lábát a 3DB kitalálja, és méterekkel ugrálnak):
+
+| | Frame-enkénti rezgés (2. diff.), medián | p90 | p99 | Eltérés a nyerstől, medián / p95 |
+|---|---|---|---|---|
+| `5mp` | 3.1 → **0.6 cm** | 11.0 → 1.8 cm | 28 → 4 cm | 3.8 / 11 cm |
+| `mozgo` | 8.1 → **1.1 cm** | 34.0 → 2.8 cm | 80 → 6 cm | 6.5 / 23 cm |
+
+Egyes játékosok a `5mp` videón:
+
+| Játékos | Rezgés: nyers → simított |
+|---|---|
+| kapus (#17) | 8.1 → 1.1 cm |
+| #6, hátul | 11.9 → 1.4 cm |
+| #10 | 9.1 → 1.4 cm |
+| #1, elöl | 3.3 → 0.7 cm |
+
+Az egyik láb a személy-frame-ek 69%-ában (`5mp`), illetve 34%-ában (`mozgo`) van rögzítve a padlón.
+
+Kikapcsolható: `--no_track_smoothing`. A testtartás-simítás erőssége: `--pose_sigma 1.5`.
+
+**Mi nem simítódik:**
+- A testalkatot és a méretet nem átlagolom track-szinten, mert ehhez az MHR testmodellt újra kellene futtatni a paraméterekből. A csúcs-szintű simítás a méret-ugrálást is csillapítja.
+- A gyors, valódi mozdulatokból (ugrás, kitörés) a σ = 1.5 frame-es pózsimítás keveset vesz el.
+
 ---
 
 ## 4. Kimenetek
@@ -245,7 +297,9 @@ Hely: `~/Sam3DBody/sam-3d-body/output/court/`
 | `<név>_court_positions.csv` | frame, person, track_id, x_m, y_m, on_court (a 40×20 m-es pályán belül, 1 m tűréssel), homography_stale |
 | `<név>_court.mp4` | 2D: kamerakép a rávetített (simított) pályavonalakkal, mellette felülnézeti pályadiagram a játékosokkal |
 | `<név>_court3d.mp4` | 3D: mesh-overlay a kameraképen és 3D pályasík (`_right_half`: közeli nézet) |
-| `<név>_court_meshes.pkl` | frame-enként és személyenként `track_id`, `R`, `t`, `court_xy`, `tilt_deg`; továbbá `tilt_correction_rotvec`, `camera_R`, `camera_C`, `up` |
+| `<név>_court_meshes.pkl` | frame-enként és személyenként `track_id`, `R`, `t`, `court_xy`, `tilt_deg` (simítás nélküli elhelyezés), valamint `t_smoothed`, `court_xy_smoothed`, `foot_contact` (bal, jobb) a játékosonkénti simításból; továbbá `tilt_correction_rotvec`, `camera_R`, `camera_C`, `up` |
+| `<név>_court3d_nosmooth.mp4` (és `_right_half_nosmooth`) | ugyanaz a 3D nézet játékosonkénti simítás és láb-rögzítés nélkül (`--no_track_smoothing`), összehasonlításhoz |
+| `<név>_court_positions_smoothed.csv` | frame, person, track_id, x_m, y_m (simított, láb-rögzített pozíció), contact_left, contact_right |
 | `mhr_faces.npy` | az MHR mesh háromszögei (a 3DB checkpointjából kiolvasva, cache) |
 
 Egy személy mesh-e a pálya koordinátáiban:
@@ -274,6 +328,7 @@ cd ~/Sam3DBody/sam-3d-body
 ./court_mesh_render.sh --videos ../teszt_video_5mp.mp4 ../teszt_video_mozgo.mp4
 ./court_mesh_render.sh --videos ../teszt_video_5mp.mp4 --view right_half
 #     opciók: --view oblique|right_half|top  --no_tilt_correction  --tilt_sigma 8  --max_frames N
+#             --no_track_smoothing  --pose_sigma 1.5
 # Validálás ground truth-szal (tatabányai videó):
 ./court_projection.sh --videos /data/hungarian_vids/tatabanya_teszt/test_video.mp4 \
     --output_folder ~/handball_test_runs/smoothing_eval --homography_only
@@ -301,7 +356,8 @@ PYTHONPATH=. ~/miniconda3/envs/handball/bin/python court_smoothing_eval.py \
 - **Talajkontaktus feltételezése:** a talppontot a padlóra vetítjük, így egy ugró játékos is a padlón áll, és a pozíciója a kamera irányában kissé elcsúszik. A dobó- és ugrómozdulatoknál ezt érdemes figyelembe venni.
 - **Más csarnok:** a vonalmodell a két Sam3DBody-videón szemre pontosan illeszt, de itt nincs ground truth. A pontosság a tatabányai mérésből becsülhető: ~0.1 m a homográfiából, ~0.3 m a teljes pipeline-ban.
 - **Ülő és nem játékos emberek:** a kispadon ülők is megjelennek a pályadiagramon a pálya szélén. Az `on_court` oszloppal szűrhetők.
-- **A játékosok maradék ugrálása:** a homográfia már csak átlag 0.4 cm-t ad hozzá frame-enként (lásd 2.4). A többi a 3DB 2D lábpontjainak frame-enkénti zaja, takarásnál nagyobb. A pozíciókon most nincs track-szintű simítás, csak a homográfián. Ez lehet a következő lépés, pl. One-Euro vagy Kalman-szűrő pályakoordinátákban, track ID szerint.
+- **ID-cserék:** a játékosonkénti simítás (3.4) a SAM2 track ID-kre épül. Ha egy ID két ember között cserélődik, a simítás a két pálya között átmenetet húz. Ez a tracking hibája, a simítás nem javítja.
+- **A kép szélén levágott emberek** (a kispadon ülők vagy nézők, akiknek csak a feje látszik): a 3DB kitalálja a lábukat, ezért méterekkel ugrálnak. A simítás csillapítja, de a pozíciójuk nem megbízható. Az `on_court` szűrő vagy egy minimális box-magasság kiszűri őket.
 - **Gyors pásztázás:** ott a mozgás szerinti súly miatt az összekötés ablaka rövid, így a lebegés-csökkentés is gyengébb, mint álló kameránál.
 - **Dőléskorrekció:** frame-enként legalább 3 ember kell hozzá. Ha kevesebb van, a szomszédos frame-ek korrekciójából interpolálódik.
 - **A `mixed` tanítóforrás** tartalmát nem lehetett ellenőrizni (lásd 1.1).
@@ -315,6 +371,7 @@ PYTHONPATH=. ~/miniconda3/envs/handball/bin/python court_smoothing_eval.py \
 - `court_smoothing.py`: a padló képi mozgása, az összekötés, a simítás és a kamerapóz-felbontás.
 - `court_smoothing_eval.py`: validálás a tatabányai ground truth-szal.
 - `court_mesh_render.py`, `court_mesh_render.sh`: 3D a pályasíkon.
+- `court_track_smoothing.py`: játékosonkénti Kalman/RTS-simítás, láb-rögzítés, pózsimítás.
 
 Máshol:
 - `~/handball_field_registration/src/handball/field_registration/line_registration.py`: a `_court_in_front` javítás (1.2).
