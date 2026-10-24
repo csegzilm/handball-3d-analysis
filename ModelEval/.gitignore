@@ -1,0 +1,18 @@
+# Large generated data: ignored, but any .md notes inside stay tracked
+bench/**
+!bench/**/
+!bench/**/*.md
+raw/**
+!raw/**/
+!raw/**/*.md
+videos/**
+!videos/**/
+!videos/**/*.md
+common/**
+!common/**/
+!common/**/*.md
+common_cv/**
+!common_cv/**/
+!common_cv/**/*.md
+
+*.log

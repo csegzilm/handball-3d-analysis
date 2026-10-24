@@ -1,0 +1,16 @@
+{
+  "weights": {
+    "Lefedettség": 0.15,
+    "2D illeszkedés": 0.25,
+    "Időbeli stabilitás": 0.20,
+    "3D konzisztencia": 0.30,
+    "Sebesség": 0.10
+  },
+  "speed_s_per_frame": {
+    "CoMotion": 0.22,
+    "WHAM": 2.57,
+    "GVHMR": 3.40,
+    "NLF": 3.02
+  },
+  "speed_note": "Inferencia renderelés nélkül, a két videó átlaga. A SAM2-trackeket használó modelleknél a SAM2 tracking ideje (0,87 s/frame) hozzá van adva, mert a CoMotion és a PromptHMR a saját trackingjét is tartalmazza. CoMotion és WHAM: szabad GPU-n mérve. GVHMR és NLF: egy párhuzamos, más felhasználó által indított GPU-tanítás mellett mérve, ezért túlbecsült. SAM 3D Body és PromptHMR: nincs külön inferenciaidő-mérés, ezért kimaradnak a sebességpontszámból. Tiszta összevetéshez szabad GPU-n újra kell mérni."
+}
