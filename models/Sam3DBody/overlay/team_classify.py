@@ -3,7 +3,7 @@
 # Runs in the `handball` env (transformers, sklearn, umap-learn) - see team_classify.sh.
 #
 # Inputs per video <name>:
-#   <tracks_dir>/<name>.npz                 SAM2 tracks (~/WHAM/WHAM/sam2_track.py): frame, track_id, bbox
+#   <tracks_dir>/<name>.npz                 SAM2 tracks (sam2_track.py): frame, track_id, bbox
 #   <results_folder>/<name>_results.pkl     optional, run_video.py --tracks_dir: 2D keypoints -> torso crop
 #   <court_folder>/<name>_court_positions.csv  optional, court_projection.py: court x/y (m) of the feet
 # Differences from the notebook:
@@ -357,7 +357,7 @@ def write_video(video, path, index, frame_role, tracks, kit_bgr, fps):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--videos", nargs="+", required=True)
-    parser.add_argument("--tracks_dir", default=os.path.expanduser("~/WHAM/WHAM/tracks"))
+    parser.add_argument("--tracks_dir", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "tracks"))
     parser.add_argument("--results_folder", default="./output/videos_sam2", help="run_video.py --tracks_dir output (keypoints); optional")
     parser.add_argument("--court_folder", default="./output/court", help="court_projection.py output (positions); optional")
     parser.add_argument("--output_folder", default="./output/teams")

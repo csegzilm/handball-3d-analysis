@@ -16,7 +16,7 @@ A „12 s-os videón” oszlop 360 frame-re (30 fps) van felszorozva.
 
 | Lépés | s/frame | 12 s-os videón | Hol fut |
 |---|---|---|---|
-| SAM2 tracker (large, `~/WHAM/WHAM/sam2_track.sh`) | 0.86 | ~5 perc (+33 s betöltés) | GPU |
+| SAM2 tracker (large, `sam-3d-body/sam2_track.sh`) | 0.86 | ~5 perc (+33 s betöltés) | GPU |
 | SAM 3D Body, csak a modell (`run_video.py --no_render`) | 3.1 | ~19 perc (+50 s betöltés) | GPU |
 | 3DB overlay/vis render (OSMesa) | ~3 | ~18 perc | CPU |
 | Homográfia, `lines` módszer | 2.5 | ~15 perc | CPU (Gauss–Newton illesztés) |
@@ -57,8 +57,8 @@ GPU:                                   └► SAM2 (szűrt promptok) ► 3DB (cs
 ### 3. Pályán kívüli emberek kiszűrése már a felismeréskor (−20–25% a 3DB-ből, és a SAM2 is gyorsul)
 A kispadon és a zsűriasztalnál ülők és a háttérben állók a ~18 ember/frame jelentős részét adják. A pályára vetítésben és a csapatbontásban amúgy is eldobjuk őket. **A cél, hogy már a tracker se ismerje fel őket.** A SAM2 ideje az objektumok számával nő, így a tracker is gyorsul, nem csak a 3DB.
 
-**Hol:** a `~/WHAM/WHAM/sam2_track.py` `track_video` függvényében, rögtön a `detect(detector, frames[s], ...)` hívás után (minden `det_every`-edik frame-en). A ritka H-val a pályára vetítjük minden detektált box talppontját (az alsó él közepét), és kidobjuk azokat, amelyek a pályán kívül esnek (40 × 20 m, plusz margó). Ezek a boxok így nem kapnak ID-t: a SAM2 nem követi, a 3DB nem dolgozza fel őket.
-- A szkript másik env-hez és másik session munkájához tartozik, ezért a szűrést új kapcsolóval (pl. `--court_H <npz>`) vagy egy saját másolatban érdemes megcsinálni, és alapértelmezésben a mostani viselkedés maradjon.
+**Hol:** a `sam-3d-body/sam2_track.py` `track_video` függvényében, rögtön a `detect(detector, frames[s], ...)` hívás után (minden `det_every`-edik frame-en). A ritka H-val a pályára vetítjük minden detektált box talppontját (az alsó él közepét), és kidobjuk azokat, amelyek a pályán kívül esnek (40 × 20 m, plusz margó). Ezek a boxok így nem kapnak ID-t: a SAM2 nem követi, a 3DB nem dolgozza fel őket.
+- A szkript 2026-10-27 óta a `sam-3d-body/` alatt van (a WHAM-ben csak szimlink maradt). A szűrés új kapcsolóval (pl. `--court_H <npz>`) kerüljön be, és alapértelmezésben a mostani viselkedés maradjon, hogy a bench és a WHAM-es demó trackjei ne változzanak.
 
 **Miért detekció-szűrés, és miért nem a kép kimaszkolása:**
 - **A túloldali játékosok kilógnak a padló-poligonból.** A távoli oldalvonalon álló játékos teste a képen a vonal fölé, a „pályán kívüli” részbe nyúlik, a padlómaszk levágná. Ehhez egy kb. 2,5 m magas pálya-hasábot kellene vetíteni.

@@ -203,8 +203,8 @@ Fájlméretek: a `_results.pkl` nagy, 660 MB, illetve 895 MB, mert minden szemé
 
 ## 7. Tracking (játékos-azonosítás) – lehetőségek a SAM 3D Body-hoz
 
-> Állapot: **a 3. lehetőség egy változata megvalósult**, SAM2-alapú trackinggel (`~/WHAM/WHAM/sam2_track.py`). A trackfájlokat a WHAM és a SAM 3D Body is használja. Részletek: `~/WHAM/WHAM_setup_es_eredmenyek.md`, 7. fejezet. Röviden:
-> - futtatás: `./run_video.sh --videos ... --tracks_dir ~/WHAM/WHAM/tracks --output_folder ./output/videos_sam2`;
+> Állapot: **a 3. lehetőség egy változata megvalósult**, SAM2-alapú trackinggel (`sam-3d-body/sam2_track.py`; 2026-10-27-ig a `~/WHAM/WHAM` alatt volt, ott most szimlink mutat ide). A trackfájlokat a WHAM és a SAM 3D Body is használja. Részletek: `~/WHAM/WHAM_setup_es_eredmenyek.md`, 7. fejezet. Röviden:
+> - futtatás: `./run_video.sh --videos ... --tracks_dir ./tracks --output_folder ./output/videos_sam2`;
 > - ilyenkor a saját detektor nem fut, a 3DB a SAM2 boxait kapja (`process_one_image(bboxes=...)`), és minden személy kap egy `track_id`-t a pkl-ben;
 > - a mesh-ek és a skeletonok ID szerint színezettek, egy ID ugyanolyan színű, mint a WHAM videóján;
 > - személy/frame: 5mp 18,8, mozgo 21,4. Futásidő: kb. 16, illetve 24 perc.

@@ -78,10 +78,41 @@ A videó 415 frame, 1280×720, 30 fps. Szkript: `sam-3d-body/ball_sam3.sh` (kép
   - **166–178:** a labda a kép alsó szélén kimegy a képből. Ez nem hiba.
 - A pályára vetített pozíciók a pályán belül maradnak (x 10,8–37,2 m, y 9,5–17,4 m).
 
+## Egyetlen labdatrajektória összefűzése (`ball_track.sh`)
+**Bemenetek:**
+- a videós mód objektumai;
+- a képkockánkénti mód frame-enkénti jelöltjei, megerősítésként;
+- a pálya-homográfia (`output/court/<név>_court_H.npz`).
+
+**Kimenet:** `output/ball/<név>_ball_track.csv`. Oszlopai: frame, x/y px, pálya x/y m, forrás: `det` / `interp` / `none`, SAM 3 ID, score. Mellette egy overlay videó és egy statisztika.
+
+**A lépések:**
+1. **Pályán kívüli jelöltek kidobása** (3 m margó; a levegőben lévő labda vetülete a talppontján túl esik). Ez viszi el a kispad melletti tartaléklabdákat.
+2. **Szellemszűrés.** A videós score objektumonként állandó. Egy objektum, amely egy idő után egy játékos fehér cipőjén ragad, megtartja a magas score-ját. Ezért egy jelölt csak akkor marad, ha a saját objektumán ±15 frame-en belül legalább 2 frame-en van a közelében (12 px) 0,15 feletti képkockánkénti találat. A tatabányai videón ez az id1 160–370. frame közti cipő-szakaszát dobja ki.
+3. **Dinamikus programozás**, frame-enként legfeljebb egy jelölttel:
+   - a jelöltek jutalma a képkockánkénti score-juk, plusz 0,2 × a videós score;
+   - minden kihagyott frame költség;
+   - fizikailag lehetetlen ugrás nem engedett (maximum 0,06 képmagasság/frame);
+   - az ID-váltásnak kis költsége van;
+   - **legalább 10 frame-es kiesés után a labda bárhol újra felvehető.** Enélkül a lánc nem tud átlépni egy hosszú kiesésen, és a későbbi biztos találatok elvesznek.
+4. **Interpoláció:** a legfeljebb 15 frame-es lyukakat lineárisan kitölti.
+
+**Eredmény:**
+
+| Videó | detektált | interpolált | nincs labda | ID-váltás |
+|---|---|---|---|---|
+| tatabanya | 65% | 4% | 31% | 4 (a játéklabda SAM 3 ID-jai között) |
+| teszt_video_mozgo | 70% | 11% | 19% | 0 |
+
+- **Szemmel ellenőrizve:** a tatabányai 8 mintából 4 egyértelműen a labdán van (gurul vagy repül), 1 (t240) a kézben valószínű. 2 (t330, t360) egy futó játékoson van látható labda nélkül; gól utáni szakasz, valószínűleg a labdát viszi, de ez nem biztos. 1 interpolált pont (t371) üres padlóra esik.
+- **A maradék kiesések fő oka:**
+  - kézben tartott labda (mozgo 20–61; tatabanya eleje, ahol a 10-es kézben tartja);
+  - lövés: a tatabanya 255–320. frame-jén egy kapura lövés (felugró játékos) teljesen kimarad.
+
 **Következő lépések:**
-1. Az objektumokból **egyetlen labdatrajektória**: pályán kívüli szűrés (homográfia), majd frame-enként az előző pozícióhoz legközelebbi, fizikailag elérhető jelölt kiválasztása. Mozgásmodell: Kalman-szűrő, maximális sebesség korláttal.
-2. A választott trajektória ellenőrzése az overlay videón. Kevés kézi címkével (pl. 50 frame) mérhető lesz a pontosság.
-3. Ugyanez a másik két videón.
+1. Pontosságmérés kb. 50 kézzel címkézett frame-en, videónként.
+2. A kiesésekben **kéz-prior a 3DB-ből:** a labda annál a játékosnál van, akinek a csuklója az utolsó és a következő detekcióhoz a legközelebb van.
+3. A `teszt_video_5mp`-n is lefuttatni (ehhez a képkockánkénti és a videós SAM 3-futás is kell).
 
 ## Ha a SAM 3 nem elég: további lehetőségek
 - **Több frame-es heatmap modellek:** WASB (BMVC 2023, multi-sport, van kód) vagy TrackNet V3/V4, finomhangolva néhány száz, középpont-pontokkal annotált kézilabda-frame-en.

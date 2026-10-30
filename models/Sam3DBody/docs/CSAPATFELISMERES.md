@@ -11,7 +11,7 @@ A kiindulópont a roboflow kosárlabdás notebookjának csapatfelismerő része 
 Röviden:
 
 ```
-SAM2 trackek (~/WHAM/WHAM/tracks/<név>.npz)            ─┐
+SAM2 trackek (sam-3d-body/tracks/<név>.npz)            ─┐
 SAM 3D Body kulcspontok (output/videos_sam2/<név>_results.pkl) ─┼─► team_classify.sh (handball env)
 pályapozíciók (output/court/<név>_court_positions.csv)  ─┘         │
                                                                     ├─► <név>_teams.csv          track-enként: csapat, szerep
