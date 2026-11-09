@@ -9,7 +9,8 @@
 #   - matched people: the fresh detection box, under their old ID,
 #   - unmatched people (occluded / missed detection): their propagated mask, under their old ID,
 #   - recently lost people: re-identified if a detection overlaps their last box,
-#   - remaining detections: new IDs (unless they are mostly covered by an existing mask).
+#   - remaining detections: new IDs (unless they are mostly covered by an existing mask),
+#   - a detection covering two tracked masks (one box over two overlapping people) is not used at all.
 #
 # Outputs in --output_folder:
 #   <name>.npz       frame, track_id, bbox (x1, y1, x2, y2), det_score (-1 if not a detection frame), area
@@ -90,6 +91,23 @@ def hungarian(iou, thresh):
     return [(r, c) for r, c in zip(rows, cols) if iou[r, c] >= thresh]
 
 
+def merged_detections(det_boxes, masks, mask_boxes, min_cover):
+    """Detections whose box holds at least min_cover of the pixels of two or more tracked masks: ViTDet's one
+    box over two overlapping players (tatabanya frame 40: GT 25 and 41)."""
+    merged = np.zeros(len(det_boxes), bool)
+    if min_cover <= 0 or len(masks) < 2:
+        return merged
+    areas = [m.sum().item() for m in masks]
+    for d, (x1, y1, x2, y2) in enumerate(np.round(det_boxes).astype(int)):
+        x1, y1 = max(x1, 0), max(y1, 0)
+        n = 0
+        for m, a, b in zip(masks, areas, mask_boxes):
+            if b[0] < x2 and b[2] > x1 and b[1] < y2 and b[3] > y1 and m[y1:y2, x1:x2].sum().item() >= min_cover * a:
+                n += 1
+        merged[d] = n >= 2
+    return merged
+
+
 def mask_box(mask):
     """Box around a (H, W) bool GPU mask, ignoring the outermost 0.5% of pixels on each side so that a
     stray blob does not blow up the box."""
@@ -131,6 +149,7 @@ def track_video(video, args, detector, predictor):
     cur = {}             # id -> (mask on GPU, box) at the current chunk start
     lost = {}            # id -> (last box, last frame seen)
     first_seen = {}      # id -> frame the ID was created (older ID wins when two masks merge)
+    merged_log = []      # (detection frame, number of detections dropped as covering two tracked masks)
     next_id = 1
 
     for s in tqdm(range(0, T_, K), desc=f"{name} chunks"):
@@ -138,14 +157,21 @@ def track_video(video, args, detector, predictor):
         with bench.stage("detect_vitdet"):
             det_boxes, det_scores = detect(detector, frames[s], args.bbox_thresh)
 
-        # 1) detections <-> propagated masks
+        # 1) detections <-> propagated masks. A detection covering two tracked masks is dropped: re-prompted with
+        # it, SAM2 segments only the front player under the matched ID, both IDs end up on the same person and
+        # swap at the next detection frame. The tracks under it carry their propagated masks over instead.
         cur_ids = list(cur)
         cur_boxes = np.array([cur[i][1] for i in cur_ids]).reshape(-1, 4)
-        matches = hungarian(box_iou(det_boxes, cur_boxes), args.match_iou)
+        merged = merged_detections(det_boxes, [cur[i][0] for i in cur_ids], cur_boxes, args.merged_cover)
+        if merged.any():
+            merged_log.append((s, int(merged.sum())))
+        iou = box_iou(det_boxes, cur_boxes)
+        iou[merged] = 0.0
+        matches = hungarian(iou, args.match_iou)
         det_to_id = {d: cur_ids[c] for d, c in matches}
 
         # 2) leftover detections <-> recently lost tracks
-        free = [d for d in range(len(det_boxes)) if d not in det_to_id]
+        free = [d for d in range(len(det_boxes)) if d not in det_to_id and not merged[d]]
         lost = {i: v for i, v in lost.items() if s - v[1] <= args.max_lost}
         lost_ids = list(lost)
         lost_boxes = np.array([lost[i][0] for i in lost_ids]).reshape(-1, 4)
@@ -157,7 +183,7 @@ def track_video(video, args, detector, predictor):
         if cur:
             union = torch.stack([m for m, _ in cur.values()]).any(0)
         for d in range(len(det_boxes)):
-            if d in det_to_id:
+            if d in det_to_id or merged[d]:
                 continue
             x1, y1, x2, y2 = np.round(det_boxes[d]).astype(int)
             if cur and union[max(y1, 0):y2, max(x1, 0):x2].float().mean().item() > args.max_covered:
@@ -239,6 +265,8 @@ def track_video(video, args, detector, predictor):
                people_per_frame_mean=float(per_frame.mean()), people_total=int(per_frame.sum()))
     print(f"  {len(ids)} tracks, persons/frame min {per_frame.min()} mean {per_frame.mean():.1f} max {per_frame.max()}, "
           f"tracks covering the whole video: {(lengths == T_).sum()}, track lengths: {sorted(lengths.tolist(), reverse=True)}")
+    print(f"  detections dropped as covering two tracked masks: {sum(n for _, n in merged_log)} "
+          f"(frame: count) {dict(merged_log) or 'none'}")
 
 
 def main(args):
@@ -268,6 +296,8 @@ if __name__ == "__main__":
     parser.add_argument("--det_every", default=10, type=int, help="detect + re-prompt every N frames")
     parser.add_argument("--match_iou", default=0.3, type=float, help="min box IoU to keep an ID")
     parser.add_argument("--max_covered", default=0.5, type=float, help="no new ID if this much of the box is already tracked")
+    parser.add_argument("--merged_cover", default=0.5, type=float,
+                        help="drop a detection holding this share of two tracked masks (one box over two people); 0 = off")
     parser.add_argument("--merge_iou", default=0.7, type=float, help="mask IoU above which two IDs are merged")
     parser.add_argument("--max_lost", default=60, type=int, help="frames a lost ID can still be re-identified")
     parser.add_argument("--min_area", default=50, type=int, help="masks smaller than this (pixels) count as lost")

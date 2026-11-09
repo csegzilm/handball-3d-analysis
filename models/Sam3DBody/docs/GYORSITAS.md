@@ -73,6 +73,42 @@ A kispadon és a zsűriasztalnál ülők és a háttérben állók a ~18 ember/f
 - **Ha a ritka H egy frame-re nem megbízható** (kevés vonal látszik): az utolsó megbízható H-t tartjuk meg (mint a `--max_hold_frames`). Ha nincs ilyen, abban a frame-ben ne szűrjünk.
 - **Mérés:** a szűrt és a szűretlen futás összevetése a két tesztvideón. A pályán lévő trackek számának, hosszának és ID-váltásainak ugyanannyinak kell maradnia, csak a pályán kívüliek tűnjenek el.
 
+#### Megvalósítva (2026-11-09): szűrés a tracker után, a 3DB előtt
+Első lépésként nem a trackerbe került, hanem egy külön lépésbe a SAM2 és a 3DB közé: `sam-3d-body/track_court_filter.py` (+ `.sh`, `handball` env). Ez a 3DB-időt adja vissza, a SAM2-t nem gyorsítja. A `run_video.py`-hoz nem kellett nyúlni.
+- **Talppont:** a SAM2-box alsó élének közepe, a frame saját (nyers) homográfiájával vetítve (`<court>/<name>_court_H.npz`, a `court_projection.sh --homography_only` kimenete). A 3DB-talppont ekkor még nincs meg.
+- **A döntés frame-enként születik**, a track 1 s-os mozgó többségével, ugyanúgy, mint a `team_classify.py`-ban. A lecserélt és leülő játékos csak attól a frame-től esik ki, amikor kiment. Ezzel a fenti „ne vágja el a követett ID-t” buktató is megoldódik: az ID megmarad, csak a pályán kívüli frame-jei nem mennek a 3DB-be.
+- **Margó: oldalvonal 0,8 m, gólvonal 1,5 m. Az 1–2 m-es oldalvonal-margó itt nem használható.** A tatabányai GT-n mérve (GT-személyhez párosított boxok elvesztése / eldobott boxok aránya):
+
+  | oldalvonal-margó | eldobott boxok | elveszett GT-box |
+  |---|---|---|
+  | 0,2 m | 36% | 20 |
+  | 0,5 m | 34% | 1 |
+  | 0,6 m | 31% | 0 |
+  | **0,8 m** | **25%** | **0** |
+  | 0,9 m | 17% | 0 |
+  | 1,0 m | 6% | 0 |
+
+  - A legtávolabbi GT-játékos boxa 0,59 m-re nyúlik az oldalvonalon túlra. A box alja durvább, mint a 3DB-talppont.
+  - A kispad kb. 1 m-re ül a vonal mögött, ezért 1 m felett szinte semmi nem esik ki.
+  - A gólvonal-margó 1 és 2 m között itt nem számít. A 1,5 m a gólvonal mögé kifutó szélsők miatt maradt.
+- **Eldobott boxok:**
+
+  | videó | eldobott boxok | ebből track, amely sosem volt a pályán |
+  |---|---|---|
+  | tatabanya | 25% | 5 |
+  | 5mp | 15% | 3 |
+  | mozgo | 27% | 18 |
+
+  Mindhárom videón minden eldobott box olyan ember, akit a `team_classify.py` (3DB-talppont, 0,2 m) is `sideline`-nak ítélt.
+- **Használat:**
+  ```
+  ./court_projection.sh --homography_only --videos V
+  ./track_court_filter.sh --videos V                        # tracks/ -> tracks_on_court/
+  ./run_video.sh --videos V --tracks_dir ./tracks_on_court ...
+  ```
+  **A `team_classify.sh`-nak és a `pipeline_eval.py`-nak is a `--tracks_dir ./tracks_on_court` kell.** A `team_classify.py` a 3DB-eredmény nélküli boxokat a box alapján vágja ki, és a pályapozíció nélküli kivágásokat pályán lévőnek veszi. A szűretlen `tracks/`-szal tehát a kiszűrt emberek pályán lévő játékosként jelennének meg.
+- **Még hátravan:** egy teljes futás a szűrt trackekkel (3DB → csapatok → eval) és az időmérés. Utána jöhet a fenti tracker-szintű változat a SAM2-gyorsításhoz (`sam2_track.py`, csak új ID születésének tiltása).
+
 ### 4. A 3DB okosabb futtatása (akár 2×)
 - Most `inference_type="full"` fut, vagyis a test- és a kézdekóder is, a kezekhez külön kivágásokkal. A `"body"` mód kihagyja a kézdekódert, ezzel kb. a felére mehet le az idő. Kérdés, kell-e a kézpóz (pl. labdabirtokláshoz a csukló is elég lehet, lásd `LABDA_DETEKCIO.md`).
 - bf16 autocast és `torch.compile`: tipikusan 1,3–2×, de a pontosságot ellenőrizni kell.
