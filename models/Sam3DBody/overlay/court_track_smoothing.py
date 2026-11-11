@@ -2,7 +2,8 @@
 # (court_mesh_render.py). SAM 3D Body works frame by frame, so its 2D foot keypoints jitter 1-4 px, which the
 # perspective turns into several cm on the far side of the court (1 px = 3-4.5 cm at the far goal vs 0.8 cm near the
 # camera on teszt_video_5mp). Per track (SAM2 track_id):
-#   1. each foot (toes + heel) is projected to the court separately;
+#   1. each foot is projected to the court separately, at its sole point (sole_point: x of its toe/heel keypoints' mean,
+#      y of the lowest one - the mean alone sits above the sole);
 #   2. Kalman filter + RTS smoother per foot (constant velocity, offline so no lag), with the measurement noise
 #      scaled by the local metres-per-pixel of the homography - far players are trusted less;
 #   3. foot contact: a foot is on the floor while its smoothed speed is low and it is not above the other foot;
@@ -13,6 +14,13 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
 FOOT = {"left": [15, 16, 17], "right": [18, 19, 20]}  # MHR70 big toe, small toe, heel
+
+
+def sole_point(kp2d):
+    """Image point of the sole under (N, 2) foot keypoints: x of their mean, y of the lowest one. The mean alone
+    sits above the sole (the toe/heel keypoints are above it, a lifted foot pulls it up): on the tatabanya foot
+    clicks it is 6.8 px too high (13.6 px median error, 0.57 m on the court); this is 1.8 px / 10.0 px / 0.31 m."""
+    return np.array([kp2d[:, 0].mean(), kp2d[:, 1].max()])
 
 
 def _project(H, pts):
@@ -136,7 +144,7 @@ def _smooth_piece(piece, frames, placed, Hs, dt, accel_sigma, sigma_px, speed_th
         verts[t - t0] = p["pred_vertices"] @ R.T
         kp3d[t - t0] = p["pred_keypoints_3d"] @ R.T
         for k, ids in FOOT.items():
-            px = p["pred_keypoints_2d"][ids].mean(axis=0)
+            px = sole_point(p["pred_keypoints_2d"][ids])
             feet_raw[k][t - t0] = _project(Hs[t], px[None])[0]
             sig[k][t - t0] = max(sigma_px * metres_per_pixel(Hs[t], px), 0.01)
     # Frames the track skips inside the piece: interpolate the pose (positions come from the Kalman prediction).

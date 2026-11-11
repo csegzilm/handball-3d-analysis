@@ -30,6 +30,7 @@ from handball.field_registration.models.segmentation.unet import UnetCourtSegmen
 from handball.field_registration.registrar import HomographyStabilizer
 
 from court_smoothing import floor_motion, smooth_homographies
+from court_track_smoothing import sole_point
 from tools.id_colors import id_color_bgr
 
 # MHR70 foot keypoints on the floor: big toe, small toe, heel of each foot (sam_3d_body/metadata/mhr70.py).
@@ -66,7 +67,7 @@ def compute_homographies(video, line_ckpt, min_inlier_ratio, max_hold_frames):
 
 
 def foot_point(person):
-    return person["pred_keypoints_2d"][FOOT_KEYPOINTS].mean(axis=0)
+    return sole_point(person["pred_keypoints_2d"][FOOT_KEYPOINTS])
 
 
 def project_people(results, court, on_court_margin_m):

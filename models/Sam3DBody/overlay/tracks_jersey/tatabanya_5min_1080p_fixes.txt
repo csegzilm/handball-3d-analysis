@@ -1,0 +1,352 @@
+LINEUP cluster 0 = MOL Tatabánya KC, cluster 1 = Szigetszentmiklós (read weight in roster 8314.7 vs 3247.3 swapped)
+NOT IN LINEUP track 1 (cluster 0): #10 weight 5.7 ignored
+NOT IN LINEUP track 1 (cluster 0): #2 weight 7.8 ignored
+NOT IN LINEUP track 1 (cluster 0): #9 weight 6.4 ignored
+NOT IN LINEUP track 5 (cluster 1): #1 weight 33.3 ignored
+NOT IN LINEUP track 5 (cluster 1): #0 weight 5.6 ignored
+NOT IN LINEUP track 5 (cluster 1): #3 weight 5.9 ignored
+NOT IN LINEUP track 6 (cluster 0): #75 weight 6.6 ignored
+NOT IN LINEUP track 6 (cluster 0): #72 weight 5.7 ignored
+NOT IN LINEUP track 6 (cluster 0): #12 weight 2.8 ignored
+NOT IN LINEUP track 6 (cluster 0): #2 weight 12.4 ignored
+NOT IN LINEUP track 6 (cluster 0): #3 weight 2.8 ignored
+NOT IN LINEUP track 6 (cluster 0): #9 weight 2.7 ignored
+NOT IN LINEUP track 6 (cluster 0): #5 weight 7.2 ignored
+NOT IN LINEUP track 6 (cluster 0): #15 weight 2.9 ignored
+NOT IN LINEUP track 6 (cluster 0): #1 weight 2.7 ignored
+NOT IN LINEUP track 7 (cluster 0): #9 weight 21.7 ignored
+NOT IN LINEUP track 7 (cluster 0): #2 weight 3.7 ignored
+NOT IN LINEUP track 7 (cluster 0): #15 weight 3.4 ignored
+NOT IN LINEUP track 7 (cluster 0): #5 weight 8.7 ignored
+NOT IN LINEUP track 7 (cluster 0): #3 weight 21.4 ignored
+NOT IN LINEUP track 7 (cluster 0): #79 weight 2.8 ignored
+NOT IN LINEUP track 7 (cluster 0): #10 weight 4.9 ignored
+NOT IN LINEUP track 8 (cluster 0): #29 weight 4.9 ignored
+NOT IN LINEUP track 8 (cluster 0): #9 weight 16.9 ignored
+NOT IN LINEUP track 8 (cluster 0): #2 weight 6.3 ignored
+NOT IN LINEUP track 8 (cluster 0): #11 weight 7.0 ignored
+NOT IN LINEUP track 9 (cluster 1): #11 weight 8.0 ignored
+NOT IN LINEUP track 9 (cluster 1): #12 weight 3.7 ignored
+NOT IN LINEUP track 9 (cluster 1): #15 weight 18.4 ignored
+NOT IN LINEUP track 9 (cluster 1): #25 weight 14.9 ignored
+NOT IN LINEUP track 9 (cluster 1): #31 weight 3.0 ignored
+NOT IN LINEUP track 9 (cluster 1): #21 weight 3.8 ignored
+NOT IN LINEUP track 10 (cluster 1): #17 weight 23.5 ignored
+NOT IN LINEUP track 10 (cluster 1): #11 weight 34.5 ignored
+NOT IN LINEUP track 10 (cluster 1): #15 weight 2.9 ignored
+NOT IN LINEUP track 10 (cluster 1): #12 weight 26.6 ignored
+NOT IN LINEUP track 10 (cluster 1): #1 weight 10.2 ignored
+NOT IN LINEUP track 10 (cluster 1): #7 weight 8.1 ignored
+NOT IN LINEUP track 10 (cluster 1): #13 weight 2.8 ignored
+NOT IN LINEUP track 10 (cluster 1): #49 weight 4.8 ignored
+NOT IN LINEUP track 10 (cluster 1): #5 weight 2.8 ignored
+NOT IN LINEUP track 11 (cluster 0): #25 weight 2.9 ignored
+NOT IN LINEUP track 14 (cluster 0): #1 weight 6.4 ignored
+NOT IN LINEUP track 14 (cluster 0): #6 weight 3.8 ignored
+NOT IN LINEUP track 14 (cluster 0): #29 weight 3.9 ignored
+NOT IN LINEUP track 14 (cluster 0): #9 weight 7.3 ignored
+NOT IN LINEUP track 14 (cluster 0): #87 weight 3.6 ignored
+NOT IN LINEUP track 14 (cluster 0): #25 weight 5.5 ignored
+NOT IN LINEUP track 14 (cluster 0): #2 weight 8.1 ignored
+NOT IN LINEUP track 14 (cluster 0): #15 weight 38.2 ignored
+NOT IN LINEUP track 14 (cluster 0): #5 weight 8.0 ignored
+NOT IN LINEUP track 14 (cluster 0): #11 weight 4.4 ignored
+NOT IN LINEUP track 14 (cluster 0): #12 weight 4.3 ignored
+NOT IN LINEUP track 14 (cluster 0): #18 weight 2.9 ignored
+NOT IN LINEUP track 16 (cluster 0): #2 weight 15.9 ignored
+NOT IN LINEUP track 16 (cluster 0): #15 weight 11.8 ignored
+NOT IN LINEUP track 16 (cluster 0): #9 weight 14.0 ignored
+NOT IN LINEUP track 16 (cluster 0): #5 weight 5.5 ignored
+NOT IN LINEUP track 16 (cluster 0): #6 weight 9.2 ignored
+NOT IN LINEUP track 16 (cluster 0): #12 weight 2.6 ignored
+NOT IN LINEUP track 16 (cluster 0): #11 weight 7.1 ignored
+NOT IN LINEUP track 16 (cluster 0): #29 weight 2.5 ignored
+NOT IN LINEUP track 19 (cluster 0): #99 weight 93.8 ignored
+NOT IN LINEUP track 20 (cluster 0): #65 weight 20.4 ignored
+NOT IN LINEUP track 20 (cluster 0): #66 weight 11.8 ignored
+NOT IN LINEUP track 26 (cluster 1): #20 weight 7.5 ignored
+NOT IN LINEUP track 26 (cluster 1): #79 weight 2.9 ignored
+NOT IN LINEUP track 30 (cluster 0): #9 weight 9.3 ignored
+NOT IN LINEUP track 43 (cluster 0): #0 weight 2.7 ignored
+NOT IN LINEUP track 43 (cluster 0): #10 weight 11.3 ignored
+NOT IN LINEUP track 45 (cluster 1): #6 weight 21.9 ignored
+NOT IN LINEUP track 47 (cluster 1): #24 weight 4.8 ignored
+NOT IN LINEUP track 50 (cluster 1): #24 weight 9.5 ignored
+NOT IN LINEUP track 50 (cluster 1): #11 weight 6.6 ignored
+NOT IN LINEUP track 69 (cluster 0): #99 weight 65.7 ignored
+NOT IN LINEUP track 75 (cluster 1): #7 weight 2.8 ignored
+NOT IN LINEUP track 77 (cluster 0): #25 weight 14.2 ignored
+NOT IN LINEUP track 77 (cluster 0): #9 weight 2.7 ignored
+NOT IN LINEUP track 78 (cluster 0): #5 weight 6.8 ignored
+NOT IN LINEUP track 78 (cluster 0): #9 weight 3.7 ignored
+NOT IN LINEUP track 78 (cluster 0): #1 weight 2.9 ignored
+NOT IN LINEUP track 84 (cluster 0): #20 weight 9.5 ignored
+NOT IN LINEUP track 84 (cluster 0): #5 weight 4.5 ignored
+NOT IN LINEUP track 84 (cluster 0): #9 weight 14.6 ignored
+NOT IN LINEUP track 84 (cluster 0): #10 weight 7.2 ignored
+NOT IN LINEUP track 84 (cluster 0): #2 weight 23.1 ignored
+NOT IN LINEUP track 84 (cluster 0): #3 weight 8.5 ignored
+NOT IN LINEUP track 84 (cluster 0): #0 weight 2.7 ignored
+NOT IN LINEUP track 84 (cluster 0): #37 weight 4.0 ignored
+NOT IN LINEUP track 85 (cluster 3): #15 weight 15.7 ignored
+NOT IN LINEUP track 85 (cluster 3): #17 weight 7.8 ignored
+NOT IN LINEUP track 86 (cluster 0): #5 weight 4.5 ignored
+NOT IN LINEUP track 87 (cluster 1): #7 weight 4.5 ignored
+NOT IN LINEUP track 92 (cluster 1): #4 weight 4.7 ignored
+NOT IN LINEUP track 97 (cluster 1): #40 weight 6.8 ignored
+NOT IN LINEUP track 102 (cluster 0): #10 weight 3.0 ignored
+NOT IN LINEUP track 107 (cluster 1): #6 weight 14.6 ignored
+NOT IN LINEUP track 110 (cluster 1): #7 weight 5.8 ignored
+NOT IN LINEUP track 111 (cluster 0): #9 weight 14.0 ignored
+NOT IN LINEUP track 111 (cluster 0): #3 weight 2.8 ignored
+NOT IN LINEUP track 111 (cluster 0): #15 weight 2.8 ignored
+NOT IN LINEUP track 111 (cluster 0): #5 weight 3.9 ignored
+NOT IN LINEUP track 117 (cluster 1): #6 weight 2.7 ignored
+NOT IN LINEUP track 117 (cluster 1): #28 weight 3.7 ignored
+NOT IN LINEUP track 117 (cluster 1): #18 weight 5.9 ignored
+NOT IN LINEUP track 117 (cluster 1): #39 weight 3.9 ignored
+NOT IN LINEUP track 121 (cluster 1): #25 weight 31.6 ignored
+NOT IN LINEUP track 121 (cluster 1): #5 weight 6.2 ignored
+NOT IN LINEUP track 121 (cluster 1): #7 weight 3.5 ignored
+NOT IN LINEUP track 121 (cluster 1): #31 weight 2.9 ignored
+NOT IN LINEUP track 121 (cluster 1): #21 weight 2.8 ignored
+NOT IN LINEUP track 121 (cluster 1): #95 weight 3.7 ignored
+NOT IN LINEUP track 121 (cluster 1): #15 weight 49.1 ignored
+NOT IN LINEUP track 121 (cluster 1): #11 weight 9.3 ignored
+NOT IN LINEUP track 121 (cluster 1): #1 weight 7.6 ignored
+NOT IN LINEUP track 121 (cluster 1): #13 weight 3.8 ignored
+NOT IN LINEUP track 122 (cluster 1): #1 weight 4.8 ignored
+NOT IN LINEUP track 126 (cluster 1): #78 weight 2.0 ignored
+NOT IN LINEUP track 126 (cluster 1): #7 weight 6.2 ignored
+NOT IN LINEUP track 127 (cluster 1): #20 weight 4.7 ignored
+NOT IN LINEUP track 128 (cluster 0): #99 weight 225.5 ignored
+NOT IN LINEUP track 129 (cluster 0): #65 weight 208.8 ignored
+NOT IN LINEUP track 129 (cluster 0): #55 weight 4.6 ignored
+NOT IN LINEUP track 129 (cluster 0): #25 weight 22.0 ignored
+NOT IN LINEUP track 129 (cluster 0): #66 weight 3.5 ignored
+NOT IN LINEUP track 130 (cluster 1): #7 weight 30.9 ignored
+NOT IN LINEUP track 137 (cluster 1): #7 weight 3.8 ignored
+NOT IN LINEUP track 138 (cluster 2): #1 weight 3.8 ignored
+NOT IN LINEUP track 143 (cluster 1): #14 weight 10.3 ignored
+NOT IN LINEUP track 143 (cluster 1): #24 weight 10.6 ignored
+NOT IN LINEUP track 143 (cluster 1): #11 weight 3.7 ignored
+NOT IN LINEUP track 145 (cluster 0): #9 weight 6.7 ignored
+NOT IN LINEUP track 145 (cluster 0): #15 weight 3.7 ignored
+NOT IN LINEUP track 145 (cluster 0): #5 weight 2.7 ignored
+NOT IN LINEUP track 145 (cluster 0): #3 weight 2.7 ignored
+NOT IN LINEUP track 145 (cluster 0): #18 weight 8.5 ignored
+NOT IN LINEUP track 145 (cluster 0): #12 weight 6.5 ignored
+NOT IN LINEUP track 145 (cluster 0): #10 weight 6.8 ignored
+NOT IN LINEUP track 145 (cluster 0): #1 weight 2.8 ignored
+NOT IN LINEUP track 148 (cluster 0): #9 weight 4.4 ignored
+NOT IN LINEUP track 150 (cluster 0): #2 weight 3.6 ignored
+NOT IN LINEUP track 156 (cluster 0): #2 weight 9.0 ignored
+NOT IN LINEUP track 161 (cluster 1): #6 weight 4.6 ignored
+NOT IN LINEUP track 161 (cluster 1): #4 weight 2.4 ignored
+NOT IN LINEUP track 164 (cluster 1): #7 weight 4.6 ignored
+NOT IN LINEUP track 166 (cluster 1): #1 weight 5.0 ignored
+NOT IN LINEUP track 166 (cluster 1): #24 weight 7.6 ignored
+NOT IN LINEUP track 166 (cluster 1): #14 weight 7.8 ignored
+NOT IN LINEUP track 166 (cluster 1): #11 weight 4.8 ignored
+NOT IN LINEUP track 171 (cluster 2): #1 weight 2.8 ignored
+NOT IN LINEUP track 172 (cluster 1): #20 weight 8.4 ignored
+NOT IN LINEUP track 172 (cluster 1): #1 weight 3.8 ignored
+NOT IN LINEUP track 173 (cluster 1): #11 weight 2.6 ignored
+NOT IN LINEUP track 175 (cluster 0): #25 weight 6.6 ignored
+NOT IN LINEUP track 179 (cluster 1): #7 weight 2.8 ignored
+NOT IN LINEUP track 182 (cluster 1): #20 weight 27.4 ignored
+NOT IN LINEUP track 182 (cluster 1): #39 weight 4.0 ignored
+NOT IN LINEUP track 183 (cluster 1): #17 weight 14.6 ignored
+NOT IN LINEUP track 187 (cluster 0): #99 weight 24.0 ignored
+NOT IN LINEUP track 187 (cluster 0): #11 weight 3.7 ignored
+NOT IN LINEUP track 191 (cluster 0): #65 weight 12.9 ignored
+NOT IN LINEUP track 193 (cluster 1): #5 weight 3.9 ignored
+NOT IN LINEUP track 194 (cluster 0): #25 weight 4.0 ignored
+NOT IN LINEUP track 197 (cluster 0): #59 weight 2.8 ignored
+NOT IN LINEUP track 201 (cluster 1): #0 weight 5.7 ignored
+NOT IN LINEUP track 201 (cluster 1): #1 weight 6.9 ignored
+NOT IN LINEUP track 204 (cluster 0): #9 weight 3.0 ignored
+NOT IN LINEUP track 213 (cluster 1): #5 weight 8.8 ignored
+NOT IN LINEUP track 220 (cluster 1): #28 weight 4.5 ignored
+NOT IN LINEUP track 220 (cluster 1): #18 weight 3.0 ignored
+NOT IN LINEUP track 220 (cluster 1): #39 weight 7.9 ignored
+NOT IN LINEUP track 221 (cluster 1): #17 weight 2.7 ignored
+NOT IN LINEUP track 224 (cluster 1): #22 weight 15.5 ignored
+NOT IN LINEUP track 226 (cluster 0): #99 weight 267.4 ignored
+NOT IN LINEUP track 226 (cluster 0): #98 weight 10.6 ignored
+NOT IN LINEUP track 230 (cluster 0): #65 weight 10.5 ignored
+NOT IN LINEUP track 234 (cluster 0): #9 weight 3.5 ignored
+NOT IN LINEUP track 234 (cluster 0): #15 weight 2.6 ignored
+NOT IN LINEUP track 235 (cluster 0): #11 weight 4.6 ignored
+NOT IN LINEUP track 235 (cluster 0): #25 weight 5.0 ignored
+NOT IN LINEUP track 236 (cluster 0): #5 weight 5.6 ignored
+NOT IN LINEUP track 236 (cluster 0): #2 weight 7.3 ignored
+NOT IN LINEUP track 236 (cluster 0): #3 weight 4.4 ignored
+NOT IN LINEUP track 236 (cluster 0): #15 weight 5.7 ignored
+NOT IN LINEUP track 236 (cluster 0): #9 weight 8.0 ignored
+NOT IN LINEUP track 237 (cluster 0): #5 weight 2.9 ignored
+NOT IN LINEUP track 237 (cluster 0): #15 weight 2.5 ignored
+NOT IN LINEUP track 237 (cluster 0): #9 weight 3.9 ignored
+NOT IN LINEUP track 237 (cluster 0): #6 weight 2.9 ignored
+NOT IN LINEUP track 237 (cluster 0): #83 weight 8.0 ignored
+NOT IN LINEUP track 240 (cluster 0): #20 weight 11.5 ignored
+NOT IN LINEUP track 240 (cluster 0): #70 weight 3.0 ignored
+NOT IN LINEUP track 240 (cluster 0): #9 weight 6.3 ignored
+NOT IN LINEUP track 240 (cluster 0): #2 weight 7.5 ignored
+NOT IN LINEUP track 240 (cluster 0): #37 weight 2.7 ignored
+NOT IN LINEUP track 242 (cluster 1): #22 weight 7.4 ignored
+NOT IN LINEUP track 243 (cluster 0): #65 weight 52.3 ignored
+NOT IN LINEUP track 243 (cluster 0): #55 weight 5.4 ignored
+NOT IN LINEUP track 249 (cluster 1): #24 weight 3.9 ignored
+NOT IN LINEUP track 249 (cluster 1): #14 weight 4.9 ignored
+NOT IN LINEUP track 249 (cluster 1): #4 weight 3.8 ignored
+NOT IN LINEUP track 250 (cluster 1): #17 weight 2.7 ignored
+NOT IN LINEUP track 251 (cluster 0): #59 weight 3.7 ignored
+NOT IN LINEUP track 251 (cluster 0): #9 weight 2.8 ignored
+NOT IN LINEUP track 252 (cluster 0): #2 weight 2.6 ignored
+NOT IN LINEUP track 252 (cluster 0): #10 weight 4.6 ignored
+NOT IN LINEUP track 255 (cluster 0): #9 weight 2.8 ignored
+NOT IN LINEUP track 255 (cluster 0): #11 weight 4.4 ignored
+NOT IN LINEUP track 256 (cluster 1): #7 weight 2.9 ignored
+NOT IN LINEUP track 264 (cluster 1): #6 weight 11.1 ignored
+NOT IN LINEUP track 267 (cluster 1): #1 weight 12.5 ignored
+NOT IN LINEUP track 267 (cluster 1): #0 weight 7.7 ignored
+NOT IN LINEUP track 271 (cluster 0): #25 weight 18.4 ignored
+NOT IN LINEUP track 271 (cluster 0): #20 weight 3.8 ignored
+NOT IN LINEUP track 275 (cluster 1): #7 weight 5.5 ignored
+NOT IN LINEUP track 277 (cluster 1): #1 weight 6.5 ignored
+NOT IN LINEUP track 279 (cluster 0): #65 weight 331.1 ignored
+NOT IN LINEUP track 279 (cluster 0): #55 weight 18.0 ignored
+NOT IN LINEUP track 281 (cluster 0): #99 weight 282.5 ignored
+NOT IN LINEUP track 281 (cluster 0): #9 weight 3.8 ignored
+NOT IN LINEUP track 281 (cluster 0): #90 weight 2.7 ignored
+NOT IN LINEUP track 282 (cluster 1): #17 weight 5.3 ignored
+NOT IN LINEUP track 289 (cluster 1): #22 weight 4.5 ignored
+NOT IN LINEUP track 293 (cluster 0): #2 weight 16.5 ignored
+NOT IN LINEUP track 293 (cluster 0): #5 weight 4.6 ignored
+NOT IN LINEUP track 294 (cluster 0): #9 weight 3.7 ignored
+NOT IN LINEUP track 294 (cluster 0): #2 weight 2.7 ignored
+NOT IN LINEUP track 294 (cluster 0): #18 weight 2.9 ignored
+NOT IN LINEUP track 295 (cluster 0): #9 weight 6.3 ignored
+NOT IN LINEUP track 301 (cluster 1): #24 weight 2.9 ignored
+NOT IN LINEUP track 303 (cluster 1): #17 weight 6.5 ignored
+SPLIT track 84 at frame 5001: 30 (weight 268.4) -> 54 (weight 30.0)
+SPLIT track 145 at frame 5001: 54 (weight 57.7) -> 78 (weight 334.1)
+SPLIT track 166 at frame 5001: 10 (weight 83.9) -> 34 (weight 46.7)
+TEAM track 2 [0-1557] cluster 3 -> 1: #34 only in Szigetszentmiklós
+TEAM track 32 [252-756] cluster 2 -> 1: #2 only in Szigetszentmiklós
+TEAM track 49 [831-1467] cluster 2 -> 1: #2 only in Szigetszentmiklós
+TEAM track 76 [2082-4419] cluster 2 -> 0: #7 only in MOL Tatabánya KC
+TEAM track 88 [2130-3369] cluster 3 -> 0: #7 only in MOL Tatabánya KC
+TEAM track 124 [3351-4227] cluster 3 -> 1: #23 only in Szigetszentmiklós
+TEAM track 135 [3492-3597] cluster 3 -> 1: #55 only in Szigetszentmiklós
+TEAM track 138 [3582-5187] cluster 2 -> 0: #7 only in MOL Tatabánya KC
+TEAM track 157 [4212-5154] cluster 3 -> 0: #21 only in MOL Tatabánya KC
+TEAM track 171 [5001-8997] cluster 2 -> 0: #7 only in MOL Tatabánya KC
+TEAM track 232 [5832-6708] cluster 3 -> 1: #55 only in Szigetszentmiklós
+TEAM track 280 [7701-8121] cluster 3 -> 1: #55 only in Szigetszentmiklós
+CONFLICT team 0 #30: tracks 240 [6150-8997] and 298 [8412-8418] overlap 7 frames -> number kept on 240 (weight 300.8 vs 3.0)
+CONFLICT team 1 #34: tracks 2 [0-1557] and 47 [441-1167] overlap 727 frames -> number kept on 47 (weight 154.9 vs 30.8)
+CONFLICT team 1 #2: tracks 4 [0-360] and 32 [252-756] overlap 109 frames -> number kept on 4 (weight 29.4 vs 6.9)
+CONFLICT team 1 #9: tracks 5 [0-2751] and 17 [0-306] overlap 307 frames -> number kept on 5 (weight 247.1 vs 3.8)
+CONFLICT team 1 #9: tracks 201 [5340-7449] and 267 [6960-8997] overlap 490 frames -> number kept on 267 (weight 120.6 vs 99.1)
+CONFLICT team 1 #35: tracks 9 [0-3357] and 121 [3351-8997] overlap 7 frames -> number kept on 121 (weight 231.5 vs 29.4)
+CONFLICT team 1 #23: tracks 124 [3351-4227] and 140 [4101-4230] overlap 127 frames -> number kept on 140 (weight 43.0 vs 23.6)
+CONFLICT team 1 #23: tracks 224 [5751-6696] and 242 [6360-6699] overlap 337 frames -> number kept on 224 (weight 108.4 vs 72.2)
+CONFLICT team 1 #10: tracks 268 [7140-8997] and 282 [7710-8907] overlap 1198 frames -> number kept on 268 (weight 151.0 vs 2.8)
+CONFLICT team 0 #7: tracks 76 [2082-4419] and 80 [2100-2232] overlap 133 frames -> number kept on 80 (weight 40.0 vs 5.6)
+CONFLICT team 0 #7: tracks 80 [2100-2232] and 86 [2121-3387] overlap 112 frames -> number kept on 80 (weight 40.0 vs 15.6)
+CONFLICT team 0 #7: tracks 80 [2100-2232] and 88 [2130-3369] overlap 103 frames -> number kept on 80 (weight 40.0 vs 9.9)
+CONFLICT team 0 #7: tracks 138 [3582-5187] and 153 [4191-4326] overlap 136 frames -> number kept on 153 (weight 40.0 vs 2.9)
+CONFLICT team 0 #7: tracks 153 [4191-4326] and 156 [4200-5130] overlap 127 frames -> number kept on 153 (weight 40.0 vs 3.5)
+CONFLICT team 0 #7: tracks 171 [5001-8997] and 176 [5052-5196] overlap 145 frames -> number kept on 176 (weight 47.0 vs 7.0)
+EXCLUSION+READ track 14 [0-5907] team 0: #88 (weight 16.7) among 6 free numbers 8/22/24/27/28/88
+EXCLUSION+READ track 16 [0-5808] team 0: #8 (weight 3.0) among 5 free numbers 8/22/24/27/28
+EXCLUSION+READ track 39 [300-1848] team 0: #21 (weight 2.0) among 2 free numbers 12/21
+MERGE team 0 #30: track 84 [2121-5000] -> id 1 (track 1 [0-2034]), gap 87 frames, 11.4 m between end and start
+MERGE team 0 #30: track 170 [5001-5259] -> id 1 (track 84 [0-5000]), gap 1 frames, no court positions
+MERGE team 0 #30: track 202 [5340-5916] -> id 1 (track 170 [0-5259]), gap 81 frames, 8.1 m between end and start
+MERGE team 0 #30: track 240 [6150-8997] -> id 1 (track 202 [0-5916]), gap 234 frames, 2.3 m between end and start
+MERGE team 1 #38: track 59 [1830-2388] -> id 3 (track 3 [0-546]), gap 1284 frames, 6.2 m between end and start
+MERGE team 1 #38: track 117 [3312-4512] -> id 3 (track 59 [0-2388]), gap 924 frames, 6.7 m between end and start
+MERGE team 1 #38: track 182 [5112-5406] -> id 3 (track 117 [0-4512]), gap 600 frames, 5.5 m between end and start
+MERGE team 1 #38: track 220 [5742-7017] -> id 3 (track 182 [0-5406]), gap 336 frames, 1.1 m between end and start
+MERGE team 1 #38: track 278 [7692-7815] -> id 3 (track 220 [0-7017]), gap 675 frames, 5.6 m between end and start
+MERGE team 1 #38: track 307 [8811-8940] -> id 3 (track 278 [0-7815]), gap 996 frames, 0.7 m between end and start
+MERGE team 1 #2: track 49 [831-1467] -> id 4 (track 4 [0-360]), gap 471 frames, 8.2 m between end and start
+MERGE team 1 #2: track 58 [1830-2166] -> id 4 (track 49 [0-1467]), gap 363 frames, 13.5 m between end and start
+MERGE team 1 #2: track 101 [2661-2775] -> id 4 (track 58 [0-2166]), gap 495 frames, 2.4 m between end and start
+MERGE team 1 #2: track 126 [3360-4251] -> id 4 (track 101 [0-2775]), gap 585 frames, 8.7 m between end and start
+MERGE team 1 #2: track 180 [5100-5406] -> id 4 (track 126 [0-4251]), gap 849 frames, 1.4 m between end and start
+MERGE team 1 #2: track 219 [5730-6738] -> id 4 (track 180 [0-5406]), gap 324 frames, 3.4 m between end and start
+MERGE team 1 #2: track 277 [7680-8940] -> id 4 (track 219 [0-6738]), gap 942 frames, 0.7 m between end and start
+MERGE team 1 #9: track 122 [3351-5280] -> id 5 (track 5 [0-2751]), gap 600 frames, 10.3 m between end and start
+MERGE team 1 #9: track 267 [6960-8997] -> id 5 (track 122 [0-5280]), gap 1680 frames, 10.8 m between end and start
+MERGE team 0 #78: track 145 [5001-8997] -> id 6 (track 6 [0-4998]), gap 3 frames, 2.1 m between end and start
+MERGE team 0 #19: track 102 [2661-2880] -> id 7 (track 7 [0-2217]), gap 444 frames, 0.3 m between end and start
+MERGE team 0 #19: track 111 [3291-5280] -> id 7 (track 102 [0-2880]), gap 411 frames, 0.5 m between end and start
+MERGE team 0 #19: track 204 [5352-5883] -> id 7 (track 111 [0-5280]), gap 72 frames, 7.6 m between end and start
+MERGE team 0 #19: track 236 [6060-7830] -> id 7 (track 204 [0-5883]), gap 177 frames, 3.0 m between end and start
+MERGE team 0 #19: track 294 [7980-8997] -> id 7 (track 236 [0-7830]), gap 150 frames, 3.1 m between end and start
+MERGE team 0 #89: track 237 [6072-7842] -> id 8 (track 8 [0-2052]), gap 4020 frames, 2.7 m between end and start
+MERGE team 0 #89: track 295 [7980-8997] -> id 8 (track 237 [0-7842]), gap 138 frames, 1.9 m between end and start
+MERGE team 0 #26: track 53 [1782-2025] -> id 11 (track 11 [0-447]), gap 1335 frames, 0.7 m between end and start
+MERGE team 0 #26: track 77 [2082-4335] -> id 11 (track 53 [0-2025]), gap 57 frames, 3.8 m between end and start
+MERGE team 0 #26: track 175 [5040-5262] -> id 11 (track 77 [0-4335]), gap 705 frames, 0.6 m between end and start
+MERGE team 0 #26: track 194 [5301-5463] -> id 11 (track 175 [0-5262]), gap 39 frames, 0.7 m between end and start
+MERGE team 0 #26: track 216 [5682-5940] -> id 11 (track 194 [0-5463]), gap 219 frames, 1.5 m between end and start
+MERGE team 0 #26: track 235 [6051-6807] -> id 11 (track 216 [0-5940]), gap 111 frames, 2.2 m between end and start
+MERGE team 0 #26: track 271 [7650-8997] -> id 11 (track 235 [0-6807]), gap 843 frames, 0.3 m between end and start
+MERGE team 0 #88: track 234 [6042-7833] -> id 14 (track 14 [0-5907]), gap 135 frames, 10.3 m between end and start
+MERGE team 1 #23: track 71 [1980-2142] -> id 21 (track 21 [171-318]), gap 1662 frames, 0.2 m between end and start
+MERGE team 1 #23: track 140 [4101-4230] -> id 21 (track 71 [171-2142]), gap 1959 frames, 0.4 m between end and start
+MERGE team 1 #23: track 192 [5211-5385] -> id 21 (track 140 [171-4230]), gap 981 frames, 1.0 m between end and start
+MERGE team 1 #23: track 224 [5751-6696] -> id 21 (track 192 [171-5385]), gap 366 frames, 0.5 m between end and start
+MERGE team 1 #23: track 289 [7782-8916] -> id 21 (track 224 [171-6696]), gap 1086 frames, 0.9 m between end and start
+MERGE team 1 #55: track 62 [1851-2148] -> id 23 (track 23 [201-327]), gap 1524 frames, 0.1 m between end and start
+MERGE team 1 #55: track 135 [3492-3597] -> id 23 (track 62 [201-2148]), gap 1344 frames, 0.7 m between end and start
+MERGE team 1 #55: track 139 [4101-4236] -> id 23 (track 135 [201-3597]), gap 504 frames, 0.9 m between end and start
+MERGE team 1 #55: track 189 [5181-5394] -> id 23 (track 139 [201-4236]), gap 945 frames, 0.9 m between end and start
+MERGE team 1 #55: track 232 [5832-6708] -> id 23 (track 189 [201-5394]), gap 438 frames, 0.8 m between end and start
+MERGE team 1 #55: track 280 [7701-8121] -> id 23 (track 232 [201-6708]), gap 993 frames, 0.5 m between end and start
+MERGE team 1 #29: track 73 [2052-2334] -> id 26 (track 26 [231-1986]), gap 66 frames, 0.4 m between end and start
+MERGE team 1 #29: track 127 [3372-4998] -> id 26 (track 73 [231-2334]), gap 1038 frames, 16.9 m between end and start
+MERGE team 1 #29: track 172 [5001-8997] -> id 26 (track 127 [231-4998]), gap 3 frames, 0.5 m between end and start
+MERGE team 1 #10: track 48 [660-2181] -> id 27 (track 27 [231-342]), gap 318 frames, 8.3 m between end and start
+MERGE team 1 #10: track 97 [2610-3480] -> id 27 (track 48 [231-2181]), gap 429 frames, 6.0 m between end and start
+MERGE team 1 #10: track 146 [4152-4248] -> id 27 (track 97 [231-3480]), gap 672 frames, 0.5 m between end and start
+MERGE team 1 #10: track 166 [4641-5000] -> id 27 (track 146 [231-4248]), gap 393 frames, 9.1 m between end and start
+MERGE team 1 #10: track 169 [5001-5769] -> id 27 (track 166 [231-5000]), gap 1 frames, no court positions
+MERGE team 1 #10: track 228 [5772-5856] -> id 27 (track 169 [231-5769]), gap 3 frames, 1.0 m between end and start
+MERGE team 1 #10: track 248 [6621-6717] -> id 27 (track 228 [231-5856]), gap 765 frames, 0.1 m between end and start
+MERGE team 1 #10: track 268 [7140-8997] -> id 27 (track 248 [231-6717]), gap 423 frames, 8.1 m between end and start
+MERGE team 0 #54: track 78 [2091-3432] -> id 30 (track 30 [231-1923]), gap 168 frames, 8.2 m between end and start
+MERGE team 0 #54: track 145 [4152-5000] -> id 30 (track 78 [231-3432]), gap 720 frames, 1.6 m between end and start
+MERGE team 0 #54: track 84 [5001-5235] -> id 30 (track 145 [231-5000]), gap 1 frames, no court positions
+MERGE team 0 #54: track 197 [5322-5820] -> id 30 (track 84 [231-5235]), gap 87 frames, 9.2 m between end and start
+MERGE team 0 #54: track 251 [6642-7779] -> id 30 (track 197 [231-5820]), gap 822 frames, 0.7 m between end and start
+MERGE team 0 #54: track 304 [8802-8997] -> id 30 (track 251 [231-7779]), gap 1023 frames, 0.6 m between end and start
+MERGE team 0 #7: track 55 [1791-1908] -> id 33 (track 33 [252-408]), gap 1383 frames, 2.7 m between end and start
+MERGE team 0 #7: track 80 [2100-2232] -> id 33 (track 55 [252-1908]), gap 192 frames, 0.2 m between end and start
+MERGE team 0 #7: track 99 [2640-2895] -> id 33 (track 80 [252-2232]), gap 408 frames, 0.2 m between end and start
+MERGE team 0 #7: track 115 [3300-3423] -> id 33 (track 99 [252-2895]), gap 405 frames, 3.1 m between end and start
+MERGE team 0 #7: track 153 [4191-4326] -> id 33 (track 115 [252-3423]), gap 768 frames, 2.0 m between end and start
+MERGE team 0 #7: track 176 [5052-5196] -> id 33 (track 153 [252-4326]), gap 726 frames, 0.4 m between end and start
+MERGE team 0 #7: track 200 [5331-5484] -> id 33 (track 176 [252-5196]), gap 135 frames, 0.1 m between end and start
+MERGE team 0 #7: track 218 [5700-5805] -> id 33 (track 200 [252-5484]), gap 216 frames, 0.3 m between end and start
+MERGE team 0 #7: track 257 [6681-6792] -> id 33 (track 218 [252-5805]), gap 876 frames, 0.1 m between end and start
+MERGE team 0 #7: track 272 [7650-7758] -> id 33 (track 257 [252-6792]), gap 858 frames, 0.3 m between end and start
+MERGE team 0 #7: track 316 [8952-8997] -> id 33 (track 272 [252-7758]), gap 1194 frames, 0.5 m between end and start
+MERGE team 3 #12: track 85 [2121-3381] -> id 38 (track 38 [291-1866]), gap 255 frames, 0.4 m between end and start
+MERGE team 3 #12: track 158 [4221-5121] -> id 38 (track 85 [291-3381]), gap 840 frames, 0.6 m between end and start
+MERGE team 3 #12: track 209 [5391-5766] -> id 38 (track 158 [291-5121]), gap 270 frames, 0.7 m between end and start
+MERGE team 3 #12: track 258 [6681-7710] -> id 38 (track 209 [291-5766]), gap 915 frames, 2.0 m between end and start
+MERGE team 3 #12: track 313 [8871-8997] -> id 38 (track 258 [291-7710]), gap 1161 frames, 0.1 m between end and start
+MERGE team 0 #21: track 157 [4212-5154] -> id 39 (track 39 [300-1848]), gap 2364 frames, 6.9 m between end and start
+MERGE team 1 #34: track 50 [1191-2358] -> id 47 (track 47 [441-1167]), gap 24 frames, 4.0 m between end and start
+MERGE team 1 #34: track 143 [4122-4998] -> id 47 (track 50 [441-2358]), gap 1764 frames, 7.6 m between end and start
+NO MERGE team 1 #34: 143 -> 166 5.7 m in 3 frames > 2.8 m
+MERGE team 1 #34: track 249 [6630-7803] -> id 322 (track 166 [5001-5865]), gap 765 frames, 0.8 m between end and start
+MERGE team 1 #34: track 301 [8781-8997] -> id 322 (track 249 [5001-7803]), gap 978 frames, 0.1 m between end and start
+MERGE team 1 #8: track 188 [5172-5400] -> id 108 (track 108 [2991-3408]), gap 1764 frames, 29.8 m between end and start
+MERGE team 1 #8: track 288 [7782-7857] -> id 108 (track 188 [2991-5400]), gap 2382 frames, 1.1 m between end and start

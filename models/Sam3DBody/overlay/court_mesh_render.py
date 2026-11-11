@@ -3,8 +3,10 @@
 #
 # Per person and frame (court frame: x along the 40 m sideline, y along the 20 m goal line, floor at z = 0):
 #   orientation: the mesh is rotated from camera to court coordinates with the frame's smoothed camera rotation R^T
-#   position:    the foot point (mean of the 2D toe/heel keypoints) projected through the smoothed homography gives
-#                the court (x, y); the mesh is translated so its 3D foot point lands there, on the floor.
+#   position:    the sole point (x of the 2D toe/heel keypoints' mean, y of the lowest one; court_track_smoothing.
+#                sole_point) projected through the smoothed homography gives the court (x, y); the mesh is
+#                translated so its 3D foot point (mean of the toe/heel keypoints, above that sole point) lands
+#                there, on the floor.
 #   smoothing:   per player (track_id) - Kalman/RTS on each foot's court position, foot locking during floor
 #                contact, Gaussian on the court-frame mesh (court_track_smoothing.py); --no_track_smoothing for raw
 #   tilt:        a per-frame correction rotation (about each foot point) removes the systematic lean SAM 3D Body's
@@ -30,7 +32,7 @@ from tqdm import tqdm
 from scipy.spatial.transform import Rotation
 
 from court_smoothing import _fill_gaps, _smooth_segments
-from court_track_smoothing import smooth_tracks
+from court_track_smoothing import smooth_tracks, sole_point
 from tools.id_colors import id_color_rgb
 
 FOOT_KEYPOINTS = [15, 16, 17, 18, 19, 20]  # MHR70 toes and heels (same as court_projection.py)
@@ -92,7 +94,7 @@ def place_people(people, H, R, up, R_corr=np.eye(3)):
     R_mesh = R_corr @ R.T  # camera -> court rotation, then the tilt correction (about the foot point)
     placed = []
     for p in people:
-        xy = project(H, p["pred_keypoints_2d"][FOOT_KEYPOINTS].mean(axis=0))
+        xy = project(H, sole_point(p["pred_keypoints_2d"][FOOT_KEYPOINTS]))
         foot = p["pred_keypoints_3d"][FOOT_KEYPOINTS].mean(axis=0) @ R_mesh.T
         t = np.array([xy[0], xy[1], 0.0]) - foot
         tilt = np.degrees(np.arccos(np.clip((R_mesh @ body_axis(p)) @ up, -1.0, 1.0)))

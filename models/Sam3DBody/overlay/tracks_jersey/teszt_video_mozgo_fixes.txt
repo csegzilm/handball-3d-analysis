@@ -1,0 +1,4 @@
+CONFLICT team 1 #1: tracks 17 [0-145] and 38 [130-216] overlap 16 frames -> number kept on 38 (weight 2.9 vs 2.9)
+MERGE team 0 #15: track 51 [190-216] -> id 5 (track 5 [0-57]), gap 133 frames, 20.3 m between end and start
+MERGE team 0 #2: track 50 [180-216] -> id 8 (track 8 [0-165]), gap 15 frames, 2.2 m between end and start
+NO MERGE team 1 #0: 23 -> 46 8.9 m in 6 frames > 3.6 m

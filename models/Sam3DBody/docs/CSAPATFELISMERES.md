@@ -67,7 +67,7 @@ Ami a notebookból **nem** használható:
 | Kicsinyítés | **24×32 px-re le, majd vissza** az eredeti méretre, csak ezután SigLIP | lásd 3.3 |
 | Jellemző | SigLIP, a patch tokenek átlaga, L2-normalizálva | mint a notebookban |
 | Fit-halmaz | **minden frame**, a pályán lévők (a kapusokkal együtt) | lásd 3.2 és 3.4 |
-| Pályán lévő | oldalvonaltól **legfeljebb 0.2 m-re kint**, gólvonaltól legfeljebb 1 m-re kint. **Frame-enként, csúszó mediánnal** döntünk: a track saját „bent van-e” jelzőinek mediánja egy 1 s-os, középre igazított ablakban. A szerep frame-enként változhat. | lásd 3.2 |
+| Pályán lévő | oldalvonaltól **legfeljebb 0.1 m-re kint** (2026-11-09-ig 0.2 m, lásd 3.11), gólvonaltól legfeljebb 1 m-re kint. **Frame-enként, csúszó mediánnal** döntünk: a track saját „bent van-e” jelzőinek mediánja egy 1 s-os, középre igazított ablakban. A szerep frame-enként változhat. | lásd 3.2 |
 | Klaszterezés | UMAP (3D) + **KMeans k=4** | két csapat, játékvezetők, kapusok/egyéb |
 | Melyik a csapat | az a **két klaszter, amelyikben a legtöbb mezőnyjátékos-track** van (többségi szavazás track-enként) | a többi klaszter „other” |
 | Track-szint | **többségi szavazás** a track **pályán töltött** frame-jein (ha sosem volt a pályán, az összesen) | egy tracken belül a csapat nem változik |
@@ -86,7 +86,7 @@ A fontosabb kapcsolók (alapértékek):
 - `--n_clusters 4`
 - `--embed_size 24 32`
 - `--stride 1`
-- `--sideline_margin_m 0.2`, `--goalline_margin_m 1.0`, `--court_window_s 1.0`
+- `--sideline_margin_m 0.1` (2026-11-09-ig 0.2, lásd 3.11), `--goalline_margin_m 1.0`, `--court_window_s 1.0`
 - `--gk_goal_dist_m 3.0`, `--gk_max_offcentre_m 2.5`, `--gk_min_frames 5`
 - `--other_factor 3.0`
 - `--seed 0`
@@ -110,7 +110,7 @@ Az eredeti beállítás: k=2, minden 30. frame (nálunk 10.), a doboz közepe.
 - A pad és a zsűriasztal közvetlenül az oldalvonal mögött van, ezért az ott ülők y ≈ −0.4…−1.3 m-rel még „pályán lévőnek” számítottak.
 - A második videón így kb. 20 sötét ruhás, nem játékos track került a fitbe. Ezek külön klasztert vittek el, és a játékvezetők a lila csapatba kerültek.
 
-**A szabály (a felhasználó döntése):** aki az oldalvonalon **20 cm-nél kijjebb** van, az egyáltalán nem számít. A gólvonalnál marad az 1 m-es tűrés, mert ott áll a kapus és a gólvonal-bíró.
+**A szabály (a felhasználó döntése):** aki az oldalvonalon **20 cm-nél kijjebb** van, az egyáltalán nem számít. *2026-11-09 óta 10 cm, a pontosabb talppont miatt (3.11).* A gólvonalnál marad az 1 m-es tűrés, mert ott áll a kapus és a gólvonal-bíró.
 
 **Az első megvalósítás és a hibája:**
 - Frame-szintű szűrés: a pályán kívüli vágat nem kerül a fitbe.
@@ -248,7 +248,7 @@ A „fehér” vagy „lila” szó sehol nem szerepel a kódban. A kézi besoro
 
 **Fix, de nem videóspecifikus:**
 - a pálya mérete (40×20 m, 3 m-es kapu, 6 m-es kaputerület): szabvány;
-- a felhasználó szabálya (0.2 m / 1 m);
+- a felhasználó szabálya (0.1 m / 1 m; eredetileg 0.2 m, lásd 3.11);
 - az 1 s-os ablak.
 
 **A két tesztvideón hangolva, ezért kockázatos:**
@@ -269,6 +269,33 @@ A `--seed` (alapérték 0) mindkettőt rögzíti, így ugyanazzal az értékkel 
 
 Fix seeddel a UMAP egy szálon fut, ezért lassú: a második videón egy illesztés több percig tart.
 
+### 3.11 Az oldalvonal-ráhagyás 0.2 m-ről 0.1 m-re (2026-11-09, a felhasználó döntése)
+
+**Előzmény: talppont-javítás.** A pályapozíció eddig a 6 talp-kulcspont (két nagylábujj, két kislábujj, két sarok) képi átlagából jött. Ez a pont a talp fölött van, mert a kulcspontok a talp felett ülnek, és a felemelt láb is beleszámít. A tatabányai kézi talppont-kattintásokhoz mérve 6.8 px-lel túl magasan van, és a pályán kb. 0.5 m-rel a kamerától távolabbra esik (EVALUACIO.md 2.2 és 3.). 2026-11-09 óta a `court_projection.py`, a `court_mesh_render.py` és a `court_track_smoothing.py` a talppontot használja (`court_track_smoothing.sole_point`): a kulcspontok átlagos x-e és a legalsó kulcspont y-ja. A `court_positions.csv` mediánhibája így 0.57 m-ről 0.31 m-re csökkent.
+
+**Amit ez a pályán lévő/kívüli döntéssel csinált.** A 0.2 m-es szabályt a régi, a kamerától elfelé torzított talppontra hangoltuk. Az új talppont mindenkit kb. 0.2–0.25 m-rel a kamera felé tol, és ez a két oldalvonalon ellentétesen hat:
+- **Tatabánya:** a pad a kamera felőli oldalon van, így ott javult a döntés. A cserezónában álló P5 (csere) és P30 (stábtag), amelyek eddig a pályán töltött frame-eiken játékosnak számítottak, most `sideline`-ok. A GT 26 eddig 53 frame-en tévesen `sideline` volt, most nem.
+- **`teszt_video_mozgo`:** a pad a túloldalon van, így ott romlott a döntés. A pad előtt, a vonalon álló 4 sötét ruhás stábtag és csere (17, 19, 23, 31) eddig `sideline` volt, most 92 frame-en lila játékos lett. Képen ellenőrizve egyik sem játékos.
+
+**A mérés** az új talpponttal, csak a pozíciókból szimulálva (a `team_classify.py` szabálya: frame-enként, 1 s-os mozgó többség):
+
+| oldalvonal-ráhagyás | tatabánya: GT-játékos-frame tévesen kint | tatabánya: P5/P30 frame bent | mozgo: 17/19/23/31 frame bent | 5mp: tévesen kint |
+|---|---|---|---|---|
+| 0.2 m (régi talppont, összehasonlításnak) | 69 | 251 | 1 | 0 |
+| 0.2 m | 21 | 45 | 92 | 0 |
+| **0.1 m** | **25** | **0** | **4** | **0** |
+| 0.0 m | 59 | 0 | 0 | 0 |
+| −0.1 m | 168 | 0 | 0 | 27 |
+
+**A döntés:** az oldalvonal-ráhagyás **0.1 m** (`--sideline_margin_m`, alapérték a `team_classify.py`-ban és a `pipeline_eval.py`-ban). A szabály lényege nem változik: aki a vonalon túl áll, az nem számít. Csak a pontosabb talpponthoz igazítottuk. A gólvonalon az 1 m marad.
+
+**Az eredmény** (teljes `team_classify.py`-futás mindhárom videón, renderekkel):
+- **Tatabánya:** frame-szinten **99.6%** (5728-ból 25 hibás frame). Korábban 98.8% volt, a régi talpponttal és 0.2 m-rel. 20/20 trackcímke helyes. A P5 és a P30 végig `sideline`. A maradék 25 frame ugyanaz a típus: a túloldali vonal mellett álló játékos rövid időre `sideline` lesz (GT 22: 3, GT 30: 7, GT 37: 10, GT 41: 5).
+- **`teszt_video_mozgo`:** a 17 és a 19 ismét `sideline`. A 23-as 1, a 31-es 2 frame-re még bekerül: a 23-as fehér, a 31-es `other` címkét kap. A 30-as (SAM2-töredék) eddig lila volt, most `other`. Minden valódi játékos, kapus és bíró ugyanaz, mint korábban.
+- **`teszt_video_5mp`:** semmi nem változott, a 16-os továbbra is `other` (3.8).
+
+**Kockázat:** a 0.1 m most a talppont pontosságán múlik. Kb. 0.3 m a medián hiba, ami nagyobb, mint maga a ráhagyás. A vonalon pontosan álló ember ezért zajosan kerülhet egyik vagy másik oldalra, ezt csak az 1 s-os mozgó többség simítja. Egy harmadik csarnokban, más kameraállásnál újra ellenőrizni kell.
+
 ---
 
 ## 4. Eredmény (végleges beállítás)
@@ -284,6 +311,8 @@ Fix seeddel a UMAP egy szálon fut, ezért lassú: a második videón egy illesz
 A csapatok sorszáma (0/1) futásonként felcserélődhet, mert a klaszterek sorrendje a track-számtól függ. A csapatot a mezszín (`kit BGR` a kiírásban) azonosítja, nem a szám.
 
 A második videón minden valódi játékos, kapus és játékvezető helyes. Az első videón egy hiba maradt: a 16-os.
+
+*2026-11-09 (talppont-javítás + 0.1 m, 3.11):* a két videón a csapatok ugyanazok. A második videón a 30-as SAM2-töredék lila helyett `other`, és két stábtag 1–2 frame-re bekerül (23: fehér 1 frame, 31: `other` 2 frame). A harmadik videón (tatabánya) a GT-vel mérve 20/20 trackcímke helyes, frame-szinten 99.6%.
 
 ---
 

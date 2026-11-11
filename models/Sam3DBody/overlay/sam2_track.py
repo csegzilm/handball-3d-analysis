@@ -16,6 +16,11 @@
 #   <name>.npz       frame, track_id, bbox (x1, y1, x2, y2), det_score (-1 if not a detection frame), area
 #   <name>_mot.txt   the same in MOTChallenge format (1-based frames), e.g. for TrackEval
 #   <name>_sam2.mp4  colored masks + boxes + IDs, for checking the tracking by eye
+#
+# --stream: for long videos. By default all frames are decoded into RAM and SAM2 gets one state over the whole video
+# (SAM2 keeps every frame as a 1024x1024 float tensor: ~12 MB/frame, 5 min of video ~110 GB). With --stream only
+# the current chunk (det_every + 1 frames) is held: the frames are decoded on the fly and SAM2 gets a fresh state
+# per chunk. Same result, since the state is reset at every chunk anyway.
 import argparse
 import os
 import os.path as osp
@@ -54,6 +59,37 @@ def read_frames(path, max_frames=0):
         frames.append(frame)
     cap.release()
     return frames, fps
+
+
+class FrameStream:
+    """frames[t] for a video read front to back, keeping only the frames from trim(t) on (--stream)."""
+
+    def __init__(self, path, max_frames=0):
+        cap = cv2.VideoCapture(path)
+        n = 0
+        while cap.grab() and (max_frames <= 0 or n < max_frames):  # exact count (CAP_PROP_FRAME_COUNT can be off)
+            n += 1
+        cap.release()
+        self.n, self.cap, self.buf, self.next = n, cv2.VideoCapture(path), {}, 0
+        self.fps = self.cap.get(cv2.CAP_PROP_FPS)
+
+    def __len__(self):
+        return self.n
+
+    def __getitem__(self, t):
+        if not 0 <= t < self.n:
+            raise IndexError(t)
+        while self.next <= t:
+            ok, f = self.cap.read()
+            if not ok:
+                raise IndexError(t)
+            self.buf[self.next] = f
+            self.next += 1
+        return self.buf[t]
+
+    def trim(self, t):
+        for k in [k for k in self.buf if k < t]:
+            del self.buf[k]
 
 
 @torch.no_grad()
@@ -134,14 +170,22 @@ def draw_tracks(frame, masks, ids, boxes):
 def track_video(video, args, detector, predictor):
     name = osp.splitext(osp.basename(video))[0]
     with bench.stage("read_frames"):
-        frames, fps = read_frames(video, args.max_frames)
+        if args.stream:
+            frames = FrameStream(video, args.max_frames)
+            fps = frames.fps
+        else:
+            frames, fps = read_frames(video, args.max_frames)
     T_, (H, W) = len(frames), frames[0].shape[:2]
     K = args.det_every
     print(f"{name}: {T_} frames, {W}x{H} @ {fps:.2f} fps, detection every {K} frames")
 
-    with bench.stage("sam2_init_state"):
-        state = predictor.init_state(video_frames=[f[..., ::-1].copy() for f in frames],
-                                     offload_video_to_cpu=True, offload_state_to_cpu=True)
+    def init_state(frame_list):
+        with bench.stage("sam2_init_state"):
+            return predictor.init_state(video_frames=[f[..., ::-1].copy() for f in frame_list],
+                                        offload_video_to_cpu=True, offload_state_to_cpu=True)
+
+    state = None if args.stream else init_state(frames)
+    o = 0
     vis_writer = None if args.no_vis else cv2.VideoWriter(osp.join(args.output_folder, f"{name}_sam2.mp4"),
                                                           cv2.VideoWriter_fourcc(*"mp4v"), fps, (W // 2, H // 2))
 
@@ -193,15 +237,33 @@ def track_video(video, args, detector, predictor):
             next_id += 1
 
         # 4) re-prompt SAM2 at frame s and propagate to the next detection frame
-        predictor.reset_state(state)
+        # (--stream: a fresh state over frames s..e only, SAM2 frame indices shifted by o = s)
+        if args.stream:
+            frames.trim(s)
+            prev, prev_o = state, o
+            state, o = init_state([frames[t] for t in range(s, e + 1)]), s
+            # Make the per-chunk state behave exactly like the reset full-video state:
+            # - SAM2 scales the temporal encoding of its object pointers by min(num_frames, 16): report the whole
+            #   video's length (otherwise only used as an upper frame bound);
+            # - reset_state keeps the image-feature cache (frame s, computed at the end of the previous chunk) and
+            #   the model constants, so carry them over instead of recomputing them (bf16 recomputation differs).
+            state["num_frames"] = T_
+            if prev is not None:
+                if s - prev_o in prev["cached_features"]:
+                    state["cached_features"] = {0: prev["cached_features"][s - prev_o]}
+                state["constants"] = prev["constants"]
+            del prev
+        else:
+            predictor.reset_state(state)
+            o = 0
         prompted = set()
         with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
             for d, i in det_to_id.items():
-                predictor.add_new_points_or_box(state, frame_idx=s, obj_id=i, box=det_boxes[d])
+                predictor.add_new_points_or_box(state, frame_idx=s - o, obj_id=i, box=det_boxes[d])
                 prompted.add(i)
             for i, (m, _) in cur.items():
                 if i not in prompted:  # tracked but not detected here: carry the mask over
-                    predictor.add_new_mask(state, frame_idx=s, obj_id=i, mask=m)
+                    predictor.add_new_mask(state, frame_idx=s - o, obj_id=i, mask=m)
                     prompted.add(i)
             if not prompted:
                 for t in range(s, min(s + K, T_)) if vis_writer else []:
@@ -212,7 +274,8 @@ def track_video(video, args, detector, predictor):
             nxt = {}
             prop_stage = bench.stage("sam2_propagate")
             prop_stage.__enter__()
-            for t, obj_ids, logits in predictor.propagate_in_video(state, start_frame_idx=s, max_frame_num_to_track=e - s):
+            for t, obj_ids, logits in predictor.propagate_in_video(state, start_frame_idx=s - o, max_frame_num_to_track=e - s):
+                t += o
                 masks = (logits[:, 0] > 0.0)
                 areas = masks.flatten(1).sum(1).tolist()
                 vis_m, vis_i, vis_b = [], [], []
@@ -303,4 +366,6 @@ if __name__ == "__main__":
     parser.add_argument("--min_area", default=50, type=int, help="masks smaller than this (pixels) count as lost")
     parser.add_argument("--max_frames", default=0, type=int, help="0 = all frames")
     parser.add_argument("--no_vis", action="store_true", help="skip <name>_sam2.mp4 (timing runs)")
+    parser.add_argument("--stream", action="store_true",
+                        help="long videos: decode frames on the fly and hold only the current chunk in memory")
     main(parser.parse_args())

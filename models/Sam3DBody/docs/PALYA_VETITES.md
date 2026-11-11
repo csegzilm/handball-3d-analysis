@@ -207,7 +207,8 @@ Ez a középvonalhoz közeli, az oldalvonal mögötti galériás kamerának fele
 A 3DB kimenete kamera-koordinátákban van (OpenCV: x jobbra, y le, z előre): `pred_vertices` a gyökérhez képest, a `pred_cam_t` pedig a transzláció. Ebből:
 
 1. **Orientáció:** a mesh-t a frame kamera-forgatásával (Rᵀ, kamera → pálya) a pálya koordinátáiba forgatom.
-2. **Pozíció:** a talppontot a 2D kulcspontokból számolom: a 6 lábpont (két nagylábujj, két kislábujj, két sarok) átlaga. Ezt a simított homográfiával a pályára vetítem, ez adja az (x, y)-t. A mesh-t úgy tolom el, hogy a 3D lábpontjainak átlaga pontosan erre a padlópontra kerüljön.
+2. **Pozíció:** a talppontot a 2D kulcspontokból számolom (`court_track_smoothing.sole_point`): a 6 lábpont (két nagylábujj, két kislábujj, két sarok) átlagos x-e és a **legalsó** lábpont y-ja. Ezt a simított homográfiával a pályára vetítem, ez adja az (x, y)-t. A mesh-t úgy tolom el, hogy a 3D lábpontjainak átlaga erre a padlópontra kerüljön.
+   - *2026-11-09-ig a 6 lábpont sima átlaga volt.* Az a talp fölött van (a kulcspontok a talp felett ülnek, és a felemelt láb is beleszámít), ezért a pályán kb. 0.5 m-rel a kamerától távolabbra esett. A tatabányai GT-n a `court_positions.csv` mediánhibája 0.57 m-ről 0.31 m-re csökkent, a játékosonkénti simítás utáni pozícióé 0.58 m-ről 0.49 m-re (EVALUACIO.md 3.). A `court_projection.py` ugyanezt a talppontot használja.
    - A 3DB saját mélységbecslése (`pred_cam_t` z, a test látszó méretéből számolva) **nincs használva**. Az képenkénti és pontatlan. A homográfia viszont mindenkit ugyanarra a méteres padlóra köt.
 3. **Dőléskorrekció:**
    - A probléma: a pályára forgatott 3DB-testek szisztematikusan dőlnek, a `teszt_video_5mp`-n átlagosan 13.6°-kal, mind ugyanarra.

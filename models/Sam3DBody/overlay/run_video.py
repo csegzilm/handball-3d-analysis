@@ -4,6 +4,9 @@
 #          <out>/<name>_results.pkl (per-frame list of per-person predictions).
 # With --tracks_dir, the boxes come from ~/WHAM/WHAM/sam2_track.sh (<tracks_dir>/<name>.npz, the same files
 # WHAM uses) instead of the detector: every person gets a "track_id", and meshes/skeletons are coloured by it.
+# Long videos: --stream decodes the frames on the fly instead of holding the whole video in RAM (1080p: ~6 MB/frame);
+# --drop_vertices leaves the 18439x3 mesh (~220 KB per person and frame, ~95% of the pkl) out of _results.pkl -
+# keypoints, camera and MHR parameters stay; only the mesh renders (team_overlay, court_mesh_render) need it.
 import argparse
 import os
 import pickle
@@ -46,6 +49,42 @@ def read_frames(path):
         frames.append(frame)
     cap.release()
     return frames, fps
+
+
+class VideoFrames:
+    """Lazy, sequential stand-in for the frame list (--stream): len(), frames[i] (seeks; only used for a handful of
+    FOV samples) and iteration front to back."""
+
+    def __init__(self, path, max_frames=0):
+        self.path = path
+        cap = cv2.VideoCapture(path)
+        self.fps = cap.get(cv2.CAP_PROP_FPS)
+        n = 0
+        while cap.grab() and (max_frames <= 0 or n < max_frames):  # exact count (CAP_PROP_FRAME_COUNT can be off)
+            n += 1
+        cap.release()
+        self.n = n
+
+    def __len__(self):
+        return self.n
+
+    def __getitem__(self, i):
+        cap = cv2.VideoCapture(self.path)
+        cap.set(cv2.CAP_PROP_POS_FRAMES, i)
+        ok, frame = cap.read()
+        cap.release()
+        if not ok:
+            raise IndexError(i)
+        return frame
+
+    def __iter__(self):
+        cap = cv2.VideoCapture(self.path)
+        for _ in range(self.n):
+            ok, frame = cap.read()
+            if not ok:
+                break
+            yield frame
+        cap.release()
 
 
 def load_tracks(path):
@@ -109,8 +148,12 @@ def main(args):
     for video in args.videos:
         name = os.path.splitext(os.path.basename(video))[0]
         with bench.stage("read_frames"):
-            frames, fps = read_frames(video)
-        if args.max_frames > 0:
+            if args.stream:
+                frames = VideoFrames(video, args.max_frames)
+                fps = frames.fps
+            else:
+                frames, fps = read_frames(video)
+        if args.max_frames > 0 and not args.stream:
             frames = frames[: args.max_frames]
         H, W = frames[0].shape[:2]
         print(f"{name}: {len(frames)} frames, {W}x{H} @ {fps:.2f} fps")
@@ -139,7 +182,7 @@ def main(args):
             print(f"  using SAM2 tracks from {args.tracks_dir}/{name}.npz")
 
         results = []
-        for t, frame in enumerate(tqdm(frames, desc=name)):
+        for t, frame in enumerate(tqdm(frames, desc=name, total=len(frames))):
             # process_one_image expects RGB for array input
             with bench.frame(t, n_people=None if tracks is None else len(tracks[t])), \
                     bench.stage("detect+model" if tracks is None else "model"):
@@ -157,18 +200,21 @@ def main(args):
                     outputs = []
             if tracks is None and bench.frames:  # detector mode: people count known only afterwards
                 bench.frames[-1] = (t, len(outputs), bench.frames[-1][2])
+            if not args.no_render:
+                with bench.stage("render"):
+                    render_frame(frame, outputs, tracks, args, estimator, W, vis_size, overlay_writer, vis_writer)
+            if args.drop_vertices:
+                for out in outputs:
+                    out.pop("pred_vertices", None)
             results.append(outputs)
-            if args.no_render:
-                continue
-            with bench.stage("render"):
-                render_frame(frame, outputs, tracks, args, estimator, W, vis_size, overlay_writer, vis_writer)
 
         if not args.no_render:
             vis_writer.release()
             overlay_writer.release()
         with open(os.path.join(args.output_folder, f"{name}_results.pkl"), "wb") as f:
             pickle.dump({"fps": fps, "cam_int": K, "frames": results,
-                         "tracker": "sam2" if tracks is not None else "none"}, f)
+                         "tracker": "sam2" if tracks is not None else "none",
+                         **({"vertices_dropped": True} if args.drop_vertices else {})}, f)
         n_people = [len(r) for r in results]
         bench.meta(num_frames=len(frames), video=name, width=W, height=H, fps=fps,
                    people_per_frame_mean=float(np.mean(n_people)), people_total=int(np.sum(n_people)))
@@ -198,4 +244,7 @@ if __name__ == "__main__":
     parser.add_argument("--tracks_dir", default=None, help="SAM2 tracks (<name>.npz from ~/WHAM/WHAM/sam2_track.sh); default: per-frame detector")
     parser.add_argument("--mesh_color", default="id", choices=["id", "blue"], help="with tracks: colour meshes by track ID or light blue")
     parser.add_argument("--no_render", action="store_true", help="only the _results.pkl (timing runs)")
+    parser.add_argument("--stream", action="store_true", help="long videos: decode frames on the fly, not all into RAM")
+    parser.add_argument("--drop_vertices", action="store_true",
+                        help="long videos: leave pred_vertices out of _results.pkl (no mesh renders from it)")
     main(parser.parse_args())

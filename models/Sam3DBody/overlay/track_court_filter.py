@@ -6,10 +6,10 @@
 # Position: bottom centre of the SAM2 box through the frame's homography (the 3DB foot point does not exist yet).
 # Off the court: more than --sideline_margin_m beyond a sideline or --goalline_margin_m beyond a goal line,
 # decided per frame as the moving majority over 1 s of the track (as team_classify.py), so a substitute who walks
-# off is dropped only from then on. The margins are wider than team_classify.py's 0.2 m / 1 m because the box
+# off is dropped only from then on. The margins are wider than team_classify.py's 0.1 m / 1 m because the box
 # bottom is coarser than the 3DB foot: on the tatabanya GT the farthest annotated player box reaches 0.59 m beyond
 # a sideline (0.6 m drops none, 0.8 m leaves a safety step); the bench sits ~1 m behind the line, so above ~0.9 m
-# almost nothing is dropped. team_classify.py still applies its own 0.2 m / 1 m rule to what is left.
+# almost nothing is dropped. team_classify.py still applies its own 0.1 m / 1 m rule to what is left.
 #
 # Output: <output_folder>/<name>.npz, the same fields as sam2_track.py's (rows filtered), read by
 # run_video.py --tracks_dir and every later step (team_classify.py --tracks_dir, pipeline_eval.py --tracks_dir).

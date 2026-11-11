@@ -1,0 +1,40 @@
+{
+ "_source": "match sheet screenshots tatabanya_lineup.png / szigetszentmiklos_lineup.png (gk = K)",
+ "teams": [
+  {"name": "MOL Tatabánya KC", "players": [
+   {"number": "12", "name": "Székely Márton Barnabás", "gk": true},
+   {"number": "21", "name": "Andó Arián", "gk": true},
+   {"number": "7", "name": "Terjék Roland"},
+   {"number": "8", "name": "Mosindi Daniel"},
+   {"number": "19", "name": "Éles Benedek"},
+   {"number": "22", "name": "Papp Tamás"},
+   {"number": "26", "name": "Rodriguez Alvarez Pedro"},
+   {"number": "27", "name": "Becker Botond"},
+   {"number": "28", "name": "Taleski Filip"},
+   {"number": "30", "name": "Grigoras Demis"},
+   {"number": "54", "name": "Havran Matěj"},
+   {"number": "78", "name": "Vajda Huba"},
+   {"number": "88", "name": "Krakovszki Bence"},
+   {"number": "89", "name": "Zhitnikov Dmitrii"},
+   {"number": "24", "name": "Sztraka Dániel Gergő"}
+  ]},
+  {"name": "Szigetszentmiklós", "players": [
+   {"number": "12", "name": "Holló Balázs Péter", "gk": true},
+   {"number": "65", "name": "Mojsilov Milos", "gk": true},
+   {"number": "99", "name": "Perényi Martin", "gk": true},
+   {"number": "2", "name": "Turák Félix"},
+   {"number": "8", "name": "Gábori Máté"},
+   {"number": "9", "name": "Kovács Márk István"},
+   {"number": "10", "name": "Schmid Péter"},
+   {"number": "19", "name": "Lakosy Máté"},
+   {"number": "23", "name": "Spacsek László"},
+   {"number": "29", "name": "Hoffmann Balázs"},
+   {"number": "34", "name": "Davidovic Marko"},
+   {"number": "35", "name": "Butorac Bruno"},
+   {"number": "38", "name": "Tóvizi Tamás"},
+   {"number": "55", "name": "Van Dijk Destin"},
+   {"number": "67", "name": "Márton Bence"},
+   {"number": "89", "name": "Brandt Balázs"}
+  ]}
+ ]
+}

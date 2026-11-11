@@ -1,0 +1,10 @@
+LINEUP cluster 0 = Szigetszentmiklós, cluster 1 = MOL Tatabánya KC (read weight in roster 472.9 vs 127.8 swapped)
+NOT IN LINEUP track 8 (cluster 0): #24 weight 3.0 ignored
+NOT IN LINEUP track 9 (cluster 0): #20 weight 4.9 ignored
+NOT IN LINEUP track 16 (cluster 0): #11 weight 3.8 ignored
+NOT IN LINEUP track 21 (cluster 0): #6 weight 3.7 ignored
+NOT IN LINEUP track 22 (cluster 0): #7 weight 6.4 ignored
+NOT IN LINEUP track 29 (cluster 0): #3 weight 2.7 ignored
+TEAM track 40 [240-414] cluster 3 -> 0: #99 only in Szigetszentmiklós
+EXCLUSION+READ track 7 [0-187] team 1: #21 (weight 1.0) among 2 free numbers 12/21
+MERGE team 0 #29: track 43 [390-414] -> id 9 (track 9 [0-324]), gap 66 frames, 0.1 m between end and start

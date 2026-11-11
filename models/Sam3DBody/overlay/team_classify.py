@@ -13,8 +13,11 @@
 #   - crops are downscaled to 24x32 px before SigLIP: the crops are 15-90 px tall, and without this the
 #     near-camera players' (sharp, big) crops landed in a different cluster than their far team-mates';
 #   - the clustering is fitted on the people on the court only. Off the court means
-#     more than --sideline_margin_m (0.2 m) beyond a sideline - the bench and the table are right behind it,
+#     more than --sideline_margin_m (0.1 m) beyond a sideline - the bench and the table are right behind it,
 #     with an 1 m margin they still counted as on court - or more than --goalline_margin_m beyond a goal line.
+#     The sideline margin was 0.2 m until 2026-11-09, tuned on the old foot point (mean of the foot keypoints,
+#     ~0.5 m too far from the camera); with court_projection.py's sole point 0.2 m let staff standing at the far
+#     bench in as players (teszt_video_mozgo 17, 19, 23, 31) and 0.1 m drops them (CSAPATFELISMERES.md 3.11).
 #     Decided per frame, as a moving median over --court_window_s (1 s) of the track, so a player who walks
 #     off and sits down is "sideline" only from then on; a track never on the court is "sideline" throughout
 #     (subs, coaches, officials). The track's team is voted over its on-court frames;
@@ -364,7 +367,7 @@ if __name__ == "__main__":
     parser.add_argument("--n_clusters", default=4, type=int, help="2 teams + referees + goalkeepers; the 2 clusters with most field tracks are the teams")
     parser.add_argument("--embed_size", default=[24, 32], type=int, nargs=2, help="crops are downscaled to this (w h) before SigLIP; 0 0 = off")
     parser.add_argument("--stride", default=1, type=int, help="fit on every n-th frame (the notebook uses 30; every crop is embedded anyway, and these videos are short)")
-    parser.add_argument("--sideline_margin_m", default=0.2, type=float, help="beyond a sideline by more than this: off the court")
+    parser.add_argument("--sideline_margin_m", default=0.1, type=float, help="beyond a sideline by more than this: off the court")
     parser.add_argument("--court_window_s", default=1.0, type=float, help="on/off the court: moving median over this long a window of the track")
     parser.add_argument("--goalline_margin_m", default=1.0, type=float, help="beyond a goal line by more than this: off the court")
     parser.add_argument("--gk_goal_dist_m", default=3.0, type=float, help="goalkeeper: within this of the goal line...")
